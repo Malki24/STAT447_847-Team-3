@@ -4,17 +4,28 @@ format: pdf
 editor: visual
 ---
 
-## Introduction:
+# Introduction:
 
 Under microscopic examination, biopsy samples from four tumor classes, Ewing sarcoma, rhabdomyosarcoma, neuroblastoma, and Burkitt lymphoma, can appear indistinguishable. Because treatment options vary by tumor type, an accurate diagnosis helps guide timely treatment decisions. Measuring the abundance of RNA from individual genes provides a gene expression profile that can help identify the tumor type. Predicting tumor type from these profiles presents a statistical challenge. In the Khan data set (Khan et al., 2001), each sample has $p = 2{,}308$ gene expression measurements, while there are only $n = 63$ training samples. When $p \gg n$, a model can fit patterns that arise by chance in the training data, making it harder to predict tumor type accurately in new samples.
 
-The Khan data set contains 83 samples across the four tumor classes, with 63 used for training and 20 held out for testing. Since the number of predictor columns exceeds the number of training observations, the columns of the training design matrix $X$ are linearly dependent. Consequently, ordinary least squares has infinitely many coefficient vectors $\boldsymbol{\beta}$ that produce the same fitted values on the training data. These coefficient vectors can produce different predictions for a new sample. This motivates our central question: which modelling strategies accurately predict tumor classes in unseen samples?
+The Khan data set contains 83 samples across the four tumor classes, with 63 used for training and 20 held out for testing. Since the number of predictor columns exceeds the number of training observations, the columns of the training design matrix $X$ are linearly dependent. Consequently, ordinary least squares has infinitely many coefficient vectors $\boldsymbol{\beta}$ that produce the same fitted values on the training data. These coefficient vectors can produce different predictions for a new sample. This motivates our central question: which modelling strategies accurately predict tumor classes in unseen samples? For the four possible tumor classes, class one is represented by Burkitt lymphoma (BL), class two by Ewing sarcome (ES), class three by neuroblastoma (NB), and class four by rhabdomyosarcoma, (RMS).
+
+| Class | Number of observations | Percentage |
+|:-----:|-----------------------:|-----------:|
+|   1   |                      8 |     12.70% |
+|   2   |                     23 |     36.51% |
+|   3   |                     12 |     19.05% |
+|   4   |                     20 |     31.75% |
+
+The Khan data set contains 83 observations, with 63 in the training set and 20 in the test set. Each observation has 2,308 gene-expression measurements as predictors and belongs to one of four tumor classes. With far more predictors than training observations ($p \gg n$), a model can fit the training data closely and still perform poorly on new observations. The training classes are also unevenly represented. Class 2 is the most common, with 23 observations (36.51%), while Class 1 is the least common, with 8 observations (12.70%). This makes it useful to examine performance by class alongside overall accuracy.
+
+\### place the graphs from Exploratory data analysis (slide 4) here
 
 We compared four strategies: penalization, marginal screening, dimension reduction, and methods that can be applied directly to high-dimensional data, including random forests and support vector machines. Elastic net performed best among the standalone models in cross-validation and tied with random forest for the highest test accuracy.
 
-## Data and Simulation Design:
+# Data and Simulation Design:
 
-In the Khan predictor matrix, each row represents one tumor sample, and each of the columns represents a single gene expression. The $x_{\text{ij}}$ entry is the expression measurement for the $j^{\text{th}}$ gene in the $i^{\text{th}}$ sample, and the response, $y_{\text{i}}$, represents the tumor class for each sample. There are 83 samples in the object, supplied as 63 training and 20 test observations, with 2,308 predictors and four tumor classes. 
+In the Khan predictor matrix, each row represents one tumor sample, and each of the columns represents a single gene expression. The $x_{\text{ij}}$ entry is the expression measurement for the $j^{\text{th}}$ gene in the $i^{\text{th}}$ sample, and the response, $y_{\text{i}}$, represents the tumor class for each sample. There are 83 samples in the object, supplied as 63 training and 20 test observations, with 2,308 predictors and four tumor classes.
 
 We simulated $n_{\text{train}} = 60$ training observations and an independent test set of $n_{\text{test}} = 1{,}000$ observations, each with $p = 2{,}000$ predictors. The data contained $K = 4$ balanced classes, with 15 training observations and 250 test observations per class. We shuffled the class labels separately in each set.
 
@@ -29,7 +40,7 @@ We first drew every predictor value independently from a standard normal distrib
 
 For example, a class 1 observation received a shift of $+3.0$ on predictor 5 and $-2.5$ on predictor 20. The remaining 1,992 predictors received zero shifts in every class and therefore followed the same standard normal distribution across classes. We used the independent test set to evaluate how accurately the fitted models classified new observations.
 
-## Statistical Methods:
+# Statistical Methods:
 
 ## Ordinary Least Squares:
 
@@ -37,17 +48,13 @@ Let $X = [\mathbf{x}_1\ \mathbf{x}_2\ \cdots\ \mathbf{x}_p]$ be the $n \times p$
 
 Ordinary least squares (OLS) minimizes the residual sum of squares:
 
-$$
-\operatorname{RSS}(\boldsymbol{\beta})
-= \|\mathbf{y}-X\boldsymbol{\beta}\|_2^2
-$$
+$$\operatorname{RSS}(\boldsymbol{\beta})
+= \|\mathbf{y}-X\boldsymbol{\beta}\|_2^2$$
 
 If $\widehat{\boldsymbol{\beta}}$ is one least-squares solution and $X\mathbf{v}=\mathbf{0}$, then:
 
-$$
-X(\widehat{\boldsymbol{\beta}}+\mathbf{v})
-= X\widehat{\boldsymbol{\beta}}
-$$
+$$X(\widehat{\boldsymbol{\beta}}+\mathbf{v})
+= X\widehat{\boldsymbol{\beta}}$$
 
 Thus infinitely many coefficient vectors produce the same fitted values on the training data. For a new predictor vector $\mathbf{x}_{\mathrm{new}}$, their predictions differ whenever $\mathbf{x}_{\mathrm{new}}^\top\mathbf{v}
 \ne 0$.
@@ -56,36 +63,98 @@ Thus infinitely many coefficient vectors produce the same fitted values on the t
 
 Since $X^\top X$ is singular, the inverse formula $(X^\top X)^{-1}X^\top\mathbf{y}$ does not exist. If $X$ has full row rank, a column-pivoted QR decomposition gives:
 
-$$
-X = Q[R_1\ R_2]
-$$
+$$X = Q[R_1\ R_2]$$
 
 where $Q$ is an $n \times n$ orthogonal matrix and $R_1$ is an invertible $n \times n$ upper-triangular matrix. Let $\boldsymbol{\beta}_1$ contain the first $n$ coefficients and $\boldsymbol{\beta}_2$ contain the remaining $p-n$ coefficients. Multiplying $X\boldsymbol{\beta}=\mathbf{y}$ by $Q^\top$ gives
 
-$$
-R_1\boldsymbol{\beta}_1+R_2\boldsymbol{\beta}_2=Q^\top\mathbf{y}
-$$
+$$R_1\boldsymbol{\beta}_1+R_2\boldsymbol{\beta}_2=Q^\top\mathbf{y}$$
 
 Setting the free coefficients $\boldsymbol{\beta}_2$ to zero gives one solution:
 
-$$
-\boldsymbol{\beta}_1=R_1^{-1}Q^\top\mathbf{y}
-$$
+$$\boldsymbol{\beta}_1=R_1^{-1}Q^\top\mathbf{y}$$
 
 ### Applying OLS to the Khan data
 
 For the four-class response, each class $k$ has a training indicator vector $\mathbf{y}_k$ with entries equal to 1 for observations in that class and 0 otherwise. We fit one least-squares coefficient vector $\widehat{\boldsymbol{\beta}}_k$ per class. For a new observation $\mathbf{x}$, we compute the class scores and predict the class with the highest score,
 
-$$
-s_k(\mathbf{x})=\mathbf{x}^\top\widehat{\boldsymbol{\beta}}_k,
+$$s_k(\mathbf{x})=\mathbf{x}^\top\widehat{\boldsymbol{\beta}}_k,
 \qquad
-\widehat y(\mathbf{x})=\arg\max_{k\in\{1,2,3,4\}}s_k(\mathbf{x})
-$$
+\widehat y(\mathbf{x})=\arg\max_{k\in\{1,2,3,4\}}s_k(\mathbf{x})$$
 
 In the Khan training set, the predictor matrix has $n=63$ rows, $p=2{,}308$ columns, and rank 63. By the rank-nullity theorem,
 
-$$
-\dim(\ker X)=p-\operatorname{rank}(X)=2{,}308-63=2{,}245
-$$
+$$\dim(\ker X)=p-\operatorname{rank}(X)=2{,}308-63=2{,}245$$
 
-Full row rank lets OLS fit each training class indicator vector exactly. The resulting training classifications are therefore perfect. Performance on new observations must be assessed using held-out data, since the exact training fit provides no guarantee of accurate predictions on new samples. ---
+Full row rank lets OLS fit each training class indicator vector exactly. The resulting training classifications are therefore perfect. Performance on new observations must be assessed using held-out data, since the exact training fit provides no guarantee of accurate predictions on new samples.
+
+## Validation Design: Training, Tuning and Testing:
+
+In the original Khan data set, we are supplied with 63 samples for the training set and 20 samples for the testing set. We ran K-fold cross validation on the given training data in order to help test our models and generate a tuning parameter. We ran repeated five fold cross validation on the 63 training samples. For each iteration, we held out one of the folds, then divided up the samples from the remaining four into four new, unique inner folds which were then used in the penalization script for use in the methods of ridge, lasso and elastic net. The benefits of running a nested CV was to compare the tuned methods within the training data and see how consistent that comparison was across splits. This allowed us to compare how ridge, lasso and elastic net would perform after each had been tuned.
+
+After choosing the tuning parameter $\lambda$, we refit the model on the entire outer training set, repeating the process and ranking when applicable. We then predicted the classes of the held out outer fold, as follows:
+
+> 1.  **Create four inner folds:** Split the fifty outer training samples into four inner folds. Through glmnet, generate candidate $\lambda$ values.
+>
+> 2.  **Score each candidate:** Fit the model on three inner folds and predict the fourth. Rotate through all four folds to calculate the misclassificaton rate for each $\lambda$.
+>
+> 3.  **Select the best** $\lambda$ and evaluate: Select the $\lambda$ with the lowest inner CV error, refit on all 50 outer training samples, and measured accuracy on the 13 held-out samples.
+
+$$\mathrm{CV}_{\mathrm{error}}
+=
+\frac{1}{10}\sum_{r=1}^{10}
+\left[
+\frac{1}{63}\sum_{j=1}^{5}\sum_{i\in F_{r,j}}
+\mathbf{1}\!\left\{
+\widehat{y}_{r,j,i}\bigl(\widehat{\lambda}^{(4)}_{r,j}\bigr)
+\ne y_i
+\right\}
+\right].$$
+
+## Penalization
+
+When $p \gg n$, the different coefficient vectors can produce identical fitted values on the training data. We saw the outrageous results received when applying OLS to this type of problem earlier, it minimizes the residual sum of squares without placing a penalty on coefficient size.
+
+Penalization adds a penalty term to the fitting objective. If two coefficient vectors fit the training data equally well, the penalized objective favours the one with the smaller penalty. It can also favour a slightly worse training fit if that it has a sufficiently smaller penalty. This is the bias-variance trade-off. By shrinking the coefficients we introduce bias, but it can also make the fitted model less sensitive to changes in the training sample. If the reduction in variance outweighs the increase in squared bias, prediction error can decrease. This helps us deal with poorly behaved weights.
+
+### Ridge Regression:
+
+Ridge allows us to reduce the freedom given ro the weights by introducing a bounded disk such that the magnitude of those coefficients cannot exceed the boundaries of the closed ball of radius $\sqrt{s}$. The Larger we set the penalty, the closer the shrinkage of the coefficients goes to zero. This will improve upon the result we got from OLS as it generates some stability by bounding the possible values the coefficients can take.
+
+### Uniqueness of the Ridge Fit
+
+Earlier we explored how OLS gives an infinite set of solutions for the linearly dependent data set, which means an infinite set of possible solutions. The first question that comes to mind is the question of uniqueness for the ridge regression algorithm. For the Khan data, each fitted model predicts one of four tumor classes from the 2,308 gene expression measurements.
+
+Let $n$ be the number of samples in the training split, let $\boldsymbol{\beta}_k$ be the gene coefficients for class $k$, and let $a_k$ be its intercept. The class score for sample $i$ is $\eta_{ik}=a_k+\mathbf{x}_i^\top\boldsymbol{\beta}_k$. At a fixed $\lambda>0$, the ridge objective is
+
+$$Q(a,B)
+=
+\frac{1}{n}\sum_{i=1}^{n}
+\left[
+\log\!\left(\sum_{k=1}^{4}e^{\eta_{ik}}\right)-\eta_{i,y_i}
+\right]
++
+\frac{\lambda}{2}\sum_{k=1}^{4}\|\boldsymbol{\beta}_k\|_2^2.$$
+
+Adding the same constant to all four intercepts leaves the softmax probabilities unchanged. To specify a unique set of intercepts, we impose $a_1+a_2+a_3+a_4=0$.
+
+To prove uniqueness, consider any direction $(u,V)$ in the parameter space, where $u_k$ changes the intercept and $\mathbf{v}_k$ changes the gene coefficients for class $k$. The change in the score is $d_{ik}=u_k+\mathbf{x}_i^\top\mathbf{v}_k$. If $p_{ik}$ is the softmax probability for class $k$, the second derivative of $Q$ along this direction is
+
+$$\frac{1}{n}\sum_{i=1}^{n}
+\underbrace{\left[
+\sum_{k=1}^{4}p_{ik}d_{ik}^2
+-
+\left(\sum_{k=1}^{4}p_{ik}d_{ik}\right)^2
+\right]}_{\text{weighted variance of the four score changes}}
++
+\lambda\sum_{k=1}^{4}\|\mathbf{v}_k\|_2^2.$$
+
+Each weighted variance is non-negative. If any $\mathbf{v}_k$ is nonzero, the ridge term makes the second derivative strictly positive. If all $\mathbf{v}_k=0$ and the direction is nonzero, then $d_{ik}=u_k$. Since $\sum_{k=1}^{4}u_k=0$, the four $u_k$ cannot all be equal. Every softmax probability is positive, so the weighted variance is strictly positive in this case as well.
+
+Thus $Q$ is strictly convex under the intercept constraint. A minimum exists because bounded objective values force the gene coefficients to stay bounded, and with all four classes represented in the training split, unbounded differences between intercepts would make the loss diverge. Therefore the ridge fit is unique for a fixed $\lambda>0$, even though $p=2308>n$.
+
+### Results
+
+Ridge regression averaged a 97.30% accuracy rating in the nested CV approach. The standard deviation was about 1.68 percentage points across the ten repeats. 
+
+
+---
