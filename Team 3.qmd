@@ -44,7 +44,7 @@ For example, a class 1 observation received a shift of $+3.0$ on predictor 5 and
 
 ## Ordinary Least Squares:
 
-Let $X = [\mathbf{x}_1\ \mathbf{x}_2\ \cdots\ \mathbf{x}_p]$ be the $n \times p$ predictor matrix. The homogeneous system $X\boldsymbol{\beta}=\mathbf{0}$ has $n$ equations and $p$ unknowns. When $p>n$, there are at most $n$ pivot variables, so at least one variable is free. Therefore the system has a nonzero solution, which means the columns of $X$ are linearly dependent.
+Let $X = [\mathbf{x}_1\ \mathbf{x}_2\ \cdots\ \mathbf{x}_p]$ be the $n \times p$ predictor matrix. The homogeneous system $X\boldsymbol{\beta}=\mathbf{0}$ has $n$ equations and $p$ unknowns. When $p>n$, there are at most $n$ pivot variables, so at least one variable is free. Therefore the system has a nonzero solution, which means the columns of $X$ are linearly dependent. (Lay et al., 2016, p. 60)
 
 Ordinary least squares (OLS) minimizes the residual sum of squares:
 
@@ -72,6 +72,8 @@ $$R_1\boldsymbol{\beta}_1+R_2\boldsymbol{\beta}_2=Q^\top\mathbf{y}$$
 Setting the free coefficients $\boldsymbol{\beta}_2$ to zero gives one solution:
 
 $$\boldsymbol{\beta}_1=R_1^{-1}Q^\top\mathbf{y}$$
+
+(Hastie et al., 2008, p. 55)
 
 ### Applying OLS to the Khan data
 
@@ -150,11 +152,12 @@ $$\frac{1}{n}\sum_{i=1}^{n}
 
 Each weighted variance is non-negative. If any $\mathbf{v}_k$ is nonzero, the ridge term makes the second derivative strictly positive. If all $\mathbf{v}_k=0$ and the direction is nonzero, then $d_{ik}=u_k$. Since $\sum_{k=1}^{4}u_k=0$, the four $u_k$ cannot all be equal. Every softmax probability is positive, so the weighted variance is strictly positive in this case as well.
 
-Thus $Q$ is strictly convex under the intercept constraint. A minimum exists because bounded objective values force the gene coefficients to stay bounded, and with all four classes represented in the training split, unbounded differences between intercepts would make the loss diverge. Therefore the ridge fit is unique for a fixed $\lambda>0$, even though $p=2308>n$.
+Thus $Q$ is strictly convex under the intercept constraint. A minimum exists because bounded objective values force the gene coefficients to stay bounded, and with all four classes represented in the training split, unbounded differences between intercepts would make the loss diverge. Therefore the ridge fit is unique for a fixed $\lambda>0$, even though $p=2308>n$. (Hastie et al., 2008, p. 63)
 
 ### Results
 
-Ridge regression averaged a 97.30% accuracy rating in the nested CV approach. The standard deviation was about 1.68 percentage points across the ten repeats. 
+Ridge regression averaged a 97.30% accuracy rating in the nested CV approach. The standard deviation was about 1.68 percentage points across the ten repeats.
+
 
 
 ---
