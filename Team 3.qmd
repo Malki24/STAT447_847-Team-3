@@ -279,7 +279,7 @@ Once the hyperplane is established, a new observation can be classified accordin
 $$
 h(\mathbf{x}_i)=
 \begin{cases}
-+1, & \text{if } \mathbf{w}^{T}\mathbf{x}_i+b\geq 0,\
++1, & \text{if } \mathbf{w}^{T}\mathbf{x}_i+b\geq 0,\\
 -1, & \text{if } \mathbf{w}^{T}\mathbf{x}_i+b<0.
 \end{cases}
 $$
