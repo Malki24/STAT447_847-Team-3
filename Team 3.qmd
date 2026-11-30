@@ -36,18 +36,61 @@ As shown in Figure 1, the Khan dataset exhibits class imbalance, with Class 2 ac
 
 # Simulated Data
 
-We simulated $n_{\text{train}} = 60$ training observations and an independent test set of $n_{\text{test}} = 1{,}000$ observations, each with $p = 2{,}000$ predictors. The data contained $K = 4$ balanced classes, with 15 training observations and 250 test observations per class. We shuffled the class labels separately in each set.
+The 83 original observations were randomly divided into two disjoint groups: a training pool containing 60 observations and a test pool containing the remaining 23 observations. For the simulated training dataset, all 60 observations were sampled without replacement from the training pool. For the simulated test dataset, 1,000 observations were sampled with replacement from the test pool because the test pool contained only 23 original observations.
 
-We first drew every predictor value independently from a standard normal distribution, $\mathcal{N}(0,1)$. To introduce a known signal, we designated $s = 8$ predictors as informative, with two assigned to each class. For each observation, we added the two mean shifts corresponding to its assigned class.
+The simulation was designed with 60 training observations, 1,000 test observations, 2,308 predictors, and four tumour classification classes. Among the 2,308 genes, eight were randomly selected as truly informative genes, with two informative genes allocated to each of the four classes. The remaining 2,300 genes were treated as non-informative predictors. The gene-expression measurements were standardized using the means and standard deviations estimated from the training data.
 
-| Class | First predictor | Mean shift | Second predictor | Mean shift |
-|:------|----------------:|-----------:|-----------------:|-----------:|
-| 1     |               5 |        3.0 |               20 |       -2.5 |
-| 2     |             100 |        2.0 |              250 |       -3.0 |
-| 3     |             400 |        2.5 |              650 |       -3.5 |
-| 4     |             900 |        3.5 |            1,200 |       -2.0 |
+The eight selected predictors and their assigned predefined nonzero coefficients are presented in the following table.
 
-For example, a class 1 observation received a shift of $+3.0$ on predictor 5 and $-2.5$ on predictor 20. The remaining 1,992 predictors received zero shifts in every class and therefore followed the same standard normal distribution across classes. We used the independent test set to evaluate how accurately the fitted models classified new observations.
+**Table 2. Eight informative genes and their corresponding coefficients**
+
+| Class | Informative genes | Coefficients |
+|:------|------------------:|-------------:|
+| 1     |              5,20 |    1.5, -1.2 |
+| 2     |           100,250 |    1.3, -1.5 |
+| 3     |           400,650 |    1.2, -1.4 |
+| 4     |         900, 1200 |    1.5, -1.2 |
+
+Both positive and negative coefficients were used to represent the direction and strength of gene-expression effects. Positive coefficients increase the contribution of the corresponding gene-expression measurements to the class-specific linear predictor, whereas negative coefficients decrease their contribution.
+
+A multinomial logistic regression model was used to generate class probabilities and assign class labels to the simulated observations. First, a class-specific linear predictor was constructed for each observation and each of the four classes:
+
+\alpha_k+
+\sum_{j=1}^{p}Z_{ij}^{*}\beta_{jk},
+\quad k=1,2,3,4,
+$$
+
+where (Z_{ij}^{*}) represents the standardized gene-expression measurement for observation (i) and gene (j), (\beta_{jk}) represents the predefined true coefficient for gene (j) and class (k), and (\alpha_k) denotes the class-specific intercept. Here, (p=2308) represents the total number of predictors.
+
+The class probabilities were calculated using the softmax function:
+
+\frac{\exp(\eta_{ik})}
+{\displaystyle\sum_{l=1}^{4}\exp(\eta_{il})},
+\quad k=1,2,3,4,
+$$
+
+where (\eta_{ik}) is the linear predictor for observation (i) and class (k). The resulting probabilities represent the probability of observation (i) belonging to each of the four tumour classes.
+
+The class-specific intercepts were calibrated using the original class proportions of the Khan dataset to obtain the same expected class distribution in the simulated dataset.
+
+After obtaining the class probabilities, class labels were randomly generated for each observation using a categorical distribution. Specifically, the class label for observation (i) was generated according to:
+
+$$
+Y_i\mid\mathbf{Z}i^{*}
+\sim
+\operatorname{Categorical}
+(P{i1},P_{i2},P_{i3},P_{i4}),
+$$
+
+where
+
+$$
+P_{ik}=P(Y_i=k\mid\mathbf{Z}_i^{*})
+$$
+
+represents the probability of observation (i) belonging to class (k).
+
+This procedure generated simulated training and test datasets with four tumour classes, 2,308 predictors, and eight truly informative genes. The remaining predictors were non-informative by construction, allowing the performance of different classification methods to be evaluated in a high-dimensional setting where the number of predictors substantially exceeds the number of training observations ((p>n)).
 
 # Statistical Methods:
 
