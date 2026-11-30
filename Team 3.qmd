@@ -10,6 +10,7 @@ Under microscopic examination, biopsy samples from four tumor classes, Ewing sar
 
 The Khan data set contains 83 samples across the four tumor classes, with 63 used for training and 20 held out for testing. Since the number of predictor columns exceeds the number of training observations, the columns of the training design matrix $X$ are linearly dependent. Consequently, ordinary least squares has infinitely many coefficient vectors $\boldsymbol{\beta}$ that produce the same fitted values on the training data. These coefficient vectors can produce different predictions for a new sample. This motivates our central question: which modelling strategies accurately predict tumor classes in unseen samples? For the four possible tumor classes, class one is represented by Burkitt lymphoma (BL), class two by Ewing sarcome (ES), class three by neuroblastoma (NB), and class four by rhabdomyosarcoma, (RMS).
 
+**Table 1. Number of observations and their percetanges for each tumor class**
 | Class | Number of observations | Percentage |
 |:-----:|-----------------------:|-----------:|
 |   1   |                      8 |     12.70% |
@@ -55,6 +56,7 @@ Both positive and negative coefficients were used to represent the direction and
 
 A multinomial logistic regression model was used to generate class probabilities and assign class labels to the simulated observations. First, a class-specific linear predictor was constructed for each observation and each of the four classes:
 
+$$
 \alpha_k+
 \sum_{j=1}^{p}Z_{ij}^{*}\beta_{jk},
 \quad k=1,2,3,4,
@@ -63,7 +65,7 @@ $$
 where (Z_{ij}^{*}) represents the standardized gene-expression measurement for observation (i) and gene (j), (\beta_{jk}) represents the predefined true coefficient for gene (j) and class (k), and (\alpha_k) denotes the class-specific intercept. Here, (p=2308) represents the total number of predictors.
 
 The class probabilities were calculated using the softmax function:
-
+$$
 \frac{\exp(\eta_{ik})}
 {\displaystyle\sum_{l=1}^{4}\exp(\eta_{il})},
 \quad k=1,2,3,4,
@@ -501,7 +503,7 @@ Overall, among the three penalization methods (Lasso, Ridge, and Elastic Net), E
 
 The optimal cost parameter (\(C\)), together with the corresponding mean cross-validation accuracy and standard deviation, for both datasets are presented in following table.
 
-**Table 1. Optimal cost parameter and cross-validation performance of SVM.**
+**Table 3. Optimal cost parameter and cross-validation performance of SVM.**
 
 | Performance measure | Simulated data | Khan data |
 |:---|---:|---:|
@@ -515,7 +517,7 @@ The Khan dataset achieved a substantially higher mean cross-validation accuracy 
 
 The training and testing classification accuracies of the fitted SVM models for both datasets are presented in below table.
 
-**Table 2. Training and testing accuracy of SVM.**
+**Table 4. Training and testing accuracy of SVM.**
 
 | Performance measure | Simulated data | Khan data |
 |:---|---:|---:|
@@ -530,7 +532,7 @@ In contrast, the linear SVM demonstrated considerably better performance on the 
 
 The optimal \(mtry\) value, together with the corresponding mean cross-validation accuracy and cross-validation standard deviation, for both datasets is presented in Table 3.
 
-**Table 3. Optimal tuning parameter and cross-validation performance of Random Forest.**
+**Table 5. Optimal tuning parameter and cross-validation performance of Random Forest.**
 
 | Performance measure | Simulated data | Khan data |
 |:---|---:|---:|
@@ -538,9 +540,9 @@ The optimal \(mtry\) value, together with the corresponding mean cross-validatio
 | Best CV accuracy | 0.4504 | 1.0000 |
 | CV standard deviation | 0.1068 | 0.0000 |
 
-Table 4 presents a comparison of the training and testing accuracies of the Random Forest models for both datasets.
+Table 6 presents a comparison of the training and testing accuracies of the Random Forest models for both datasets.
 
-**Table 4. Training and testing accuracy of Random Forest.**
+**Table 6. Training and testing accuracy of Random Forest.**
 
 | Performance measure | Simulated data | Khan data |
 |:---|---:|---:|
