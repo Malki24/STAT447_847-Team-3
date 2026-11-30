@@ -462,6 +462,48 @@ In the analysis, Random Forest models were constructed using 500 decision trees.
 
 In addition to classification, Random Forest provides variable-importance measures that help identify the predictors that contribute most to the classification process. This is particularly useful for high-dimensional data sets, where the number of predictors can be substantially larger than the number of observations.
 
+## Extension: Stacking and stability selection
+
+Stacking is an ensemble learning technique that combines the predictive strengths of multiple classification models to improve overall prediction performance. Instead of relying on a single classifier, combining several base learners may provide more informative predictions. In this study, two stacking models were constructed. The first model (Stack 3) combines Elastic Net multinomial logistic regression, marginal screening followed by ridge multinomial logistic regression, and a Partial Least Squares based classifier. The second model (Stack 4) includes the same three base learners together with Random Forest.  
+
+### Base Learners and Meta-Learner
+
+Four classification methods were considered as potential base learners in the stacking framework.
+
+1. **Elastic Net multinomial logistic regression:** This method combines LASSO and ridge penalties to perform regularization and variable selection in high-dimensional settings. The mixing parameter was fixed at \(\alpha=0.5\), with a penalty parameter of \(\lambda=0.01\).
+
+2. **Marginal screening followed by ridge multinomial logistic regression:** Genes were ranked using an F-statistic based on between-class and within-class variation. The top 10 genes were selected and used as predictors in a ridge-penalized multinomial logistic regression model, with \(\lambda=0.33\).
+
+3. **PLS-based classifier:** Partial Least Squares (PLS) was used to construct a low-dimensional representation of the gene expression data. Two PLS components were extracted using the class-indicator responses. The resulting class scores were transformed into normalized scores using the softmax function to obtain class-wise prediction values.
+
+4. **Random Forest:** A Random Forest classifier consisting of 500 trees was fitted to the training data. The number of predictors considered at each split was set to the square root of the total number of genes.
+
+The predicted class values from the base learners were used as input variables for the meta-learner. Since each base learner produces a prediction value for each of the four classes, Stack 3 contains 12 meta-predictors, whereas Stack 4 contains 16 meta-predictors.
+
+A multinomial logistic regression model with a ridge penalty was used as the meta-learner. The meta-learner combines the predictions from the base learners to produce the final class predictions.
+
+For an observation \(i\) and class \(k\), the meta-learner estimates:
+
+$$
+P(Y_i=k\mid\mathbf{z}_i)
+=
+\frac{
+\exp(\gamma_{k0}+\mathbf{z}_i^T\boldsymbol{\gamma}_k)
+}{
+\sum_{l=1}^{4}
+\exp(\gamma_{l0}+\mathbf{z}_i^T\boldsymbol{\gamma}_l)
+},
+$$
+
+where \(\mathbf{z}_i\) represents the meta-level predictors and \(\boldsymbol{\gamma}_k\) contains the coefficients associated with class \(k\).
+
+The ridge penalty shrinks the regression coefficients towards zero and helps control model complexity. The penalty parameter was fixed at \(\lambda=0.01\) for both stacking models.
+
+### Generation of Out-of-Fold Predictions
+
+To avoid training the meta-learner using predictions from base models fitted on the same observations, five-fold out-of-fold (OOF) prediction was used. The training dataset was divided into five folds, and the base learners were fitted using four folds at a time. Predictions were then generated for the remaining fold. This process was repeated until every training observation had an OOF prediction.
+
+After generating the OOF predictions, the two meta-learners were fitted using the OOF predictions and the original training class labels. Finally, the four base learners were refitted using the complete original training dataset.
 
 # Results and Discussion
 ### Penalization Methods 
