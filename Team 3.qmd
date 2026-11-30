@@ -50,8 +50,10 @@ Malki Gunawardhana Mudalige - 11449082 - STAT 847 \\
 
 \clearpage
 
+# Abstract
 
-# Introduction:
+
+# Introduction
 
 Under microscopic examination, biopsy samples from four tumour classes—Ewing sarcoma (ES), rhabdomyosarcoma (RMS), neuroblastoma (NB), and Burkitt lymphoma (BL)—can appear indistinguishable. However, treatment options vary depending on the tumour type, making accurate diagnosis essential for guiding timely treatment decisions. Measuring the abundance of RNA from individual genes provides gene expression profiles that can help identify the tumour type. Predicting tumour type from these profiles presents an important statistical challenge.
 
@@ -76,7 +78,7 @@ The training data contain 63 observations and 2,308 gene expression predictors, 
 To address the high-dimensional classification problem, four main strategies were compared: penalization, marginal screening, dimension reduction, and methods that can be applied directly to high-dimensional data, including support vector machines (SVM) and random forests (RF). Among the standalone models, elastic net achieved the best cross-validation performance and tied with random forest for the highest test accuracy.
 
 
-# Data and Simulation Design:
+# Data and Simulation Design
 
 ## Real Data 
 
@@ -101,10 +103,10 @@ The eight selected predictors and their assigned predefined nonzero coefficients
 
 | Class | Informative genes | Coefficients |
 |:------|------------------:|-------------:|
-| 1     |              5,20 |    1.5, -1.2 |
-| 2     |           100,250 |    1.3, -1.5 |
-| 3     |           400,650 |    1.2, -1.4 |
-| 4     |         900, 1200 |    1.5, -1.2 |
+|  1    |              5,20 |    1.5, -1.2 |
+|  2    |           100,250 |    1.3, -1.5 |
+|  3    |           400,650 |    1.2, -1.4 |
+|  4    |         900, 1200 |    1.5, -1.2 |
 
 Both positive and negative coefficients were used to represent the direction and strength of gene-expression effects. Positive coefficients increase the contribution of the corresponding gene-expression measurements to the class-specific linear predictor, whereas negative coefficients decrease their contribution.
 
@@ -148,9 +150,9 @@ represents the probability of observation (i) belonging to class (k).
 
 This procedure generated simulated training and test datasets with four tumour classes, 2,308 predictors, and eight truly informative genes. The remaining predictors were non-informative by construction, allowing the performance of different classification methods to be evaluated in a high-dimensional setting where the number of predictors substantially exceeds the number of training observations ((p>n)).
 
-# Statistical Methods:
+# Statistical Methods
 
-## Ordinary Least Squares:
+## Ordinary Least Squares
 
 Let $X = [\mathbf{x}_1\ \mathbf{x}_2\ \cdots\ \mathbf{x}_p]$ be the $n \times p$ predictor matrix. The homogeneous system $X\boldsymbol{\beta}=\mathbf{0}$ has $n$ equations and $p$ unknowns. When $p>n$, there are at most $n$ pivot variables, so at least one variable is free. Therefore the system has a nonzero solution, which means the columns of $X$ are linearly dependent. (Lay et al., 2016, p. 60)
 
@@ -197,7 +199,7 @@ $$\dim(\ker X)=p-\operatorname{rank}(X)=2{,}308-63=2{,}245$$
 
 Full row rank lets OLS fit each training class indicator vector exactly. The resulting training classifications are therefore perfect. Performance on new observations must be assessed using held-out data, since the exact training fit provides no guarantee of accurate predictions on new samples.
 
-## Validation Design: Training, Tuning and Testing:
+### Validation Design: Training, Tuning and Testing:
 
 In the original Khan data set, we are supplied with 63 samples for the training set and 20 samples for the testing set. We ran K-fold cross validation on the given training data in order to help test our models and generate a tuning parameter. We ran repeated five fold cross validation on the 63 training samples. For each iteration, we held out one of the folds, then divided up the samples from the remaining four into four new, unique inner folds which were then used in the penalization script for use in the methods of ridge, lasso and elastic net. The benefits of running a nested CV was to compare the tuned methods within the training data and see how consistent that comparison was across splits. This allowed us to compare how ridge, lasso and elastic net would perform after each had been tuned.
 
@@ -220,13 +222,13 @@ $$\mathrm{CV}_{\mathrm{error}}
 \right\}
 \right]$$
 
-## Penalization
+## Penalization Methods
 
 When $p \gg n$, the different coefficient vectors can produce identical fitted values on the training data. We saw the outrageous results received when applying OLS to this type of problem earlier, it minimizes the residual sum of squares without placing a penalty on coefficient size.
 
 Penalization adds a penalty term to the fitting objective. If two coefficient vectors fit the training data equally well, the penalized objective favors the one with the smaller penalty. It can also favor a slightly worse training fit if that it has a sufficiently smaller penalty. This is the bias-variance trade-off. By shrinking the coefficients we introduce bias, but it can also make the fitted model less sensitive to changes in the training sample. If the reduction in variance outweighs the increase in squared bias, prediction error can decrease. This helps us deal with poorly behaved weights.
 
-### Ridge Regression:
+### Ridge Regression
 
 Ridge allows us to reduce the freedom given ro the weights by introducing a bounded disk such that the magnitude of those coefficients cannot exceed the boundaries of the closed ball of radius $\sqrt{s}$. The Larger we set the penalty, the closer the shrinkage of the coefficients goes to zero. This will improve upon the result we got from OLS as it generates some stability by bounding the possible values the coefficients can take.
 
@@ -235,7 +237,7 @@ Ridge uses the L2 constraint, $\sum_{j=1}^{p} \beta_j^2 \le s$, where s is the c
 $$s_{ridge} = \sum_{k=1}^{4}\sum_{j=1}^{2308}
     \widehat{\beta}_{kj}(\lambda)^2.$$
 
-### Uniqueness of the Ridge Fit
+#### Uniqueness of the Ridge Fit
 
 Earlier we explored how OLS gives an infinite set of solutions for the linearly dependent data set, which means an infinite set of possible solutions. The first question that comes to mind is the question of uniqueness for the ridge regression algorithm. For the Khan data, each fitted model predicts one of four tumor classes from the 2,308 gene expression measurements.
 
@@ -278,7 +280,7 @@ $$s_{\mathrm{lasso}}
 = \sum_{k=1}^{4}\sum_{j=1}^{2308}
   \left|\widehat{\beta}_{kj}(\lambda)\right|.$$
 
-### Uniqueness of the Lasso Fit
+#### Uniqueness of the Lasso Fit
 
 For the Khan data, let $N$ be the number of observations in the training split, let $p=2308$ be the number of gene-expression predictors, and let $g_i$ be the observed tumor class of sample $i$. As in the ridge model, the score for class $k$ is $\eta_{ik}=\beta_{k0}+\mathbf{x}_i^\top\boldsymbol{\beta}_k$. At a fixed $\lambda>0$, the multinomial lasso minimizes
 
@@ -316,7 +318,7 @@ We do this by combining the L1 lasso and L2 ridge penalties. L2 stabilizes the c
 
 This presents a valuable effect the Khan data set, related genes may share weights while others are excluded. A gene will be excluded if its coefficients are zero in all four classes. We can compare our choices for α by tuning λ during cross-validation.
 
-### Uniqueness of the Elastic Net Fit
+#### Uniqueness of the Elastic Net Fit
 
 For the Khan data, we use the same class scores $\eta_{ik}=\beta_{k0}+\mathbf{x}_i^\top\boldsymbol{\beta}_k$ as in the ridge and lasso models. Let $\boldsymbol{\beta}_0$ contain the four intercepts and let $\boldsymbol{\beta}$ contain the gene coefficients for all four classes. At a fixed $\lambda>0$, the elastic net objective is
 
@@ -439,8 +441,6 @@ In addition, a confusion matrix was constructed to examine the classification pe
 
 Principal Component Analysis (PCA) is an unsupervised dimensionality reduction technique that transforms the original correlated predictors into a smaller set of uncorrelated variables called principal components (PCs). In this analysis, PCA was used to reduce the dimensionality of the gene-expression data, followed by multinomial logistic regression to classify the observations into the four cancer classes.
 
-#### Methodology
-
 Initially, the gene-expression predictors were standardized to have zero mean and unit variance. Predictors with zero variance were removed before performing PCA. The PCA transformation was then obtained using the covariance matrix of the standardized predictors.
 
 Let $\textbf{X}$ denote the standardized gene-expression data matrix with $(n)$ observations and $(p)$ predictors.The principal components are obtained as linear combinations of the original predictors:
@@ -493,7 +493,7 @@ To determine the optimal number of PLS components, repeated 5-fold cross-validat
 
 The independent test performance was assessed and a onfusion matrix was used to examine the classification results across the four cancer classes.
 
-# Marginal Screening
+## Marginal Screening
 
 Marginal screening reduces the number of predictors by measuring how strongly each gene expression is associated with the tumor classes. For the data set, each of the 63 training samples belongs to one of the four possible tumor classes. By measuring the mean expression, which is one particular gene measured across a group of samples, we can see how it differs across all four classes to see how its expression varies among samples of the same class.
 
@@ -525,7 +525,6 @@ If $F_{(k)} = F_{(k+1)}$, swapping the genes in positions $k$ and $k+1$ gives a 
 
 In high dimensional data classification problems, handling many parameters using traditional classification methods is computationally expensive. Therefore, supervised machine learning techniques were used to overcome this problem. Two classification techniques were investigated: Linear Support Vector Machines (SVM) and Random Forest (RF).
 
-
 ### Support Vector Machine (SVM)
 
 The main objective of SVM is to identify an optimal hyperplane that separates observations belonging to different classes while maximizing the margin between them.
@@ -550,7 +549,6 @@ The optimal hyperplane is determined by maximizing the margin, which is the dist
 
 A linear Support Vector Machine classifier was implemented using the caret package in R to investigate its performance on both simulated and original Khan data sets. The cost parameter $(C)$ was tuned using a grid of 30 candidate values ranging from $10^{-3}$ to $10^{1}$. For each candidate value, the model was evaluated using 5-fold cross-validation repeated five times. The value of C that achieved the highest mean cross-validation accuracy was selected as the optimal tuning parameter. After selecting the optimal cost parameter, the SVM model was fitted using the training data, and the fitted model was then used to predict the class labels of both the training and test observations.
 
-
 ### Random Forest
 
 Random Forest is an ensemble learning method that constructs a collection of decision trees and combines their predictions to improve classification performance and reduce over fitting. Each decision tree is constructed using a bootstrap sample drawn from the original training data. At each split, only a randomly selected subset of predictors is considered when determining the best split. The number of predictors considered at each split, denoted by $m_{\text{try}}$, is an important tuning parameter that influences the performance of the model.
@@ -568,11 +566,13 @@ In the analysis, Random Forest models were constructed using 500 decision trees.
 
 In addition to classification, Random Forest provides variable-importance measures that help identify the predictors that contribute most to the classification process. This is particularly useful for high-dimensional data sets, where the number of predictors can be substantially larger than the number of observations.
 
-## Extension: Stacking and stability selection
+## STAT 847 Extension: Stacking and Stability Selection
+
+### Stacking 
 
 Stacking is an ensemble learning technique that combines the predictive strengths of multiple classification models to improve overall prediction performance. Instead of relying on a single classifier, combining several base learners may provide more informative predictions. In this study, two stacking models were constructed. The first model (Stack 3) combines Elastic Net multinomial logistic regression, marginal screening followed by ridge multinomial logistic regression, and a Partial Least Squares based classifier. The second model (Stack 4) includes the same three base learners together with Random Forest.  
 
-### Base Learners and Meta-Learner
+#### Base Learners and Meta-Learner
 
 Four classification methods were considered as potential base learners in the stacking framework.
 
@@ -605,13 +605,13 @@ where \(\mathbf{z}_i\) represents the meta-level predictors and \(\boldsymbol{\g
 
 The ridge penalty shrinks the regression coefficients towards zero and helps control model complexity. The penalty parameter was fixed at \(\lambda=0.01\) for both stacking models.
 
-### Generation of Out-of-Fold Predictions
+#### Generation of Out-of-Fold Predictions
 
 To avoid training the meta-learner using predictions from base models fitted on the same observations, five-fold out-of-fold (OOF) prediction was used. The training dataset was divided into five folds, and the base learners were fitted using four folds at a time. Predictions were then generated for the remaining fold. This process was repeated until every training observation had an OOF prediction.
 
 After generating the OOF predictions, the two meta-learners were fitted using the OOF predictions and the original training class labels. Finally, the four base learners were refitted using the complete original training dataset.
 
-### Extension: Stability selection - Methodology
+### Stability Selection
 
 Stability selection is a variable selection technique used to identify predictors that are consistently selected across different subsamples of the training data. In high-dimensional datasets, the selected variables may change considerably when the data are slightly modified. Therefore, stability selection can help identify more reliable predictors by considering how frequently each variable is selected across multiple subsamples.
 
@@ -638,14 +638,13 @@ The mean accuracy was first calculated across the five folds within each repetit
 
 Finally, stability selection was repeated using the complete training dataset to identify the final set of stable genes. The resulting Elastic Net model and the standard Elastic Net model were evaluated using the original test dataset. A threshold sensitivity analysis was also conducted using selection frequency thresholds of 0.60, 0.70, 0.80, and 0.90.
 
-
 # Results and Discussion
 
-###Naive Approach Failure
+## Naive Approach Failure
 
 Table 1 summarizes the training and testing performance, as well as the rank and null space properties of the design matrices to show the reasons to failure of standard ordinary least square method on high dimensional data.
 
-**Table 1. Results of the unpenalized least-squares classifier for the simulated and Khan datasets.**
+**Table 3. Results of the unpenalized least-squares classifier for the simulated and Khan datasets.**
 
 | Evaluation measure | Simulated data | Khan dataset |
 |:---|---:|---:|
@@ -658,9 +657,9 @@ Table 1 summarizes the training and testing performance, as well as the rank and
 | Majority-class baseline accuracy | 0.3833 | 0.3651 |
 | Maximum training residual | \(2.287059\times10^{-14}\) | \(3.774758\times10^{-15}\) |
 
-The coefficient non-identifiability was further investigated by comparing two coefficient matrices that produce nearly identical training predictions. The results are presented in Table 2.
+The coefficient non-identifiability was further investigated by comparing two coefficient matrices that produce nearly identical training predictions. The results are presented in Table 3.
 
-**Table 2. Numerical evidence of coefficient non-identifiability.**
+**Table 4. Numerical evidence of coefficient non-identifiability.**
 
 | Evaluation measure | Simulated data | Khan dataset |
 |:---|---:|---:|
@@ -674,9 +673,11 @@ Furthermore, the design matrix was rank-deficient, with a positive null space di
 
 Overall, these results demonstrate an important limitation of unpenalized least-squares classification when \(p>n\). Although the model can achieve a perfect training fit, its coefficients are not uniquely identifiable, and its predictive performance on unseen observations may be unreliable. This motivates the use of regularization and other high-dimensional classification methods to improve model stability and generalization.
 
-### Penalization Methods 
+## Penalization Methods 
 
-#### 1. Comparison of Penalization Methods
+### 1. Comparison of Penalization Methods
+
+**Table 5: Summary of the selected penalization method and the corresponding optimal tuning parameter for each method**
 
 | Method      | Optimal lambda | Mean CV accuracy (%) | SD(%)  |
 |-------------|----------------|----------------------|--------|
@@ -684,11 +685,9 @@ Overall, these results demonstrate an important limitation of unpenalized least-
 | Lasso       | 0.0001         | 0.9984               | 0.0050 |
 | Elastic Net | 0.0001         | 1                    | 0      |
 
-: Table 1: Summary of the selected penalization method and the corresponding optimal tuning parameter for each method.
+As shown in Table 5, Elastic Net regression achieved the highest mean cross-validation accuracy with the lowest variability. The same optimal lambda value was selected as the optimal lambda value for all three penalization methods.
 
-As shown in Table 1, Elastic Net regression achieved the highest mean cross-validation accuracy with the lowest variability. The same optimal lambda value was selected as the optimal lambda value for all three penalization methods.
-
-#### 2. Distribution of Cross-Validation Accuracy
+### 2. Distribution of Cross-Validation Accuracy
 
 +--------------------------------------------------------------------------------------------------------------+-----------------------------------------------------------------------------------------------------------+
 |                                                                                                              |                                                                                                           |
@@ -700,7 +699,7 @@ As shown in Table 1, Elastic Net regression achieved the highest mean cross-vali
 
 Figure 1 shows that Elastic Net has relatively wide distribution, indicating considerable variation in classification accuracy across repeated cross-validation runs. In contrast, LAsso and Ridge have more concentrated distributions, with most accuracy values around 0.94–0.99, suggesting greater consistency. Figure 2 compares the methods at their selected lambda values, where all three achieve accuracy close to 1.00, although Ridge exhibits the narrowest distribution and the least variability. Overall, Elastic Net and Lasso achieve slightly higher accuracy in some repetitions, while Ridge demonstrates more stable performance across repeated cross-validation runs.
 
-#### 3. Independent Test Performance
+### 3. Independent Test Performance
 
 ![Figure 5: Independent test accuracy confusio matrix](Penalization_Results/Plots/Test_Confusion_Matrix.png)
 
@@ -708,19 +707,19 @@ According to the Figure 5, the independent test accuracy is 100% as there are no
 
 Overall, among the three penalization methods (Lasso, Ridge, and Elastic Net), Elastic Net regression demonstrated the best performance on the Khan dataset, achieving high predictive accuracy on the independent test data.
 
-### PCA - Results and discussion
+## Principal Component Regression
 
-#### Explained Variance
+### Explained Variance
 
 ![Figure 1. Proportion of variance explained by the principal components](images/Scree_Plot.png)
 
 Figure 1 shows the proportion of variance explained by each principal component. The proportion of variance explained decreases as the number of principal components increases, indicating that the first few components capture more variation in the original predictor variables than the subsequent components. The cumulative proportion of variance explained also increases as additional components are included. This demonstrates how PCA reduces the dimensionality of the dataset while retaining the variation present in the original gene-expression variables.
 
-#### Selection of Principal Components
+### Selection of Principal Components
 
 ![Figure 2: PCA CV accuracy with the optimal number of components](images/PCA_CV_Accuracy_Optimal.png) Figure 2 shows the mean cross-validation accuracy obtained for different numbers of principal components, together with the corresponding standard errors. According to the results, the highest mean cross-validation accuracy was achieved using 16 principal components, with a mean accuracy of 0.8806. The results indicate that there is a rapid increase in the mean cv accuracy with the increment of the number of PCs until the number of PCs reach 6. After that a slight fluctuation can be seen mostly with increments in the mean cv accuracy with the number of PCs. Based on the cross-validation results, 16 principal components were selected for the final multinomial logistic regression model.
 
-#### Independent Test Performance
+### Independent Test Performance
 
 The final PCA-based multinomial logistic regression model was fitted using the selected number of principal components and evaluated on the independent test dataset.
 
@@ -730,15 +729,15 @@ The model achieved a test accuracy of 0.8, indicating that 80% of the observatio
 
 Overall, PCA provided a way to reduce the number of predictor variables before applying multinomial logistic regression. These results demonstrate the classification performance of the PCA-based approach for the Khan dataset.
 
-### PLS-DA 
+## Partial Least Square  
 
-#### Selection of PLS Components
+### Selection of PLS Components
 
 ![Figure 1: Mean cross-validation accuracy vs number of PLS components](images/CV_Component_Accuracy.png)
 
 Figure 1 shows the mean cross-validation accuracy obtained for different numbers of PLS components, together with the corresponding standard errors. According to the results, the highest mean cross-validation accuracy was achieved using 12 PLS components, with a mean accuracy of 0.9363. Hence, 12 PLS components were selected for the final multinomial logistic regression model.
 
-#### Independent Test Performance
+### Independent Test Performance
 
 ![Figure 2: Independent test confusion matrix](images/Test_Confusion_Heatmap.png)
 
@@ -746,41 +745,45 @@ Figure 2 presents the confusion matrix obtained from the independent test datase
 
 Overall, the PLS-DA approach reduced the dimensionality of the gene-expression dataset by constructing components that consider the relationship between the predictor variables and the cancer classes.These results demonstrate the classification performance of the PCA-based approach for the Khan dataset.
 
-## Support vector machine
+## Wide data Methods 
 
-### Wide data Methods 
+### 1. Comparison of Wide data Methods
 
-#### 1. Comparison of Wide data Methods
+**Table 6: Summary of the wide data methods and the corresponding optimal tuning parameter for each method**
 
 | Method      | Optimal tuning parameter | Mean CV accuracy (%) | SD(%)  |
 |-------------|----------------|----------------------|--------|
 | Support Vector Machine       | 0.001         | 0.9843               | 0.0320 |
 | Random Forest     | 100         | 1.0000               | 0.0000 |
 
-: Table 1: Summary of the wide data methods and the corresponding optimal tuning parameter for each method.
+A small cost parameter imposes stronger regularization by allowing some classification errors in exchange for a wider margin. As shown in Table 6, Random Forest achieved the highest mean cross-validation accuracy with the lowest variability.
 
-A small cost parameter imposes stronger regularization by allowing some classification errors in exchange for a wider margin. As shown in Table 1, Random Forest achieved the highest mean cross-validation accuracy with the lowest variability.
-
-#### 2. Distribution of Cross-Validation Accuracy
+### 2. Distribution of Cross-Validation Accuracy
 
 \###comparison Graph
 
-#### 3. Independent Test Performance
+### 3. Independent Test Performance
+
+**Table 7: Summary of Independent Test Accuracy**
 
 |  | Independent Test Accuracy |
 |:---|---:|
 | Support Vector Machine | 0.9000 |
 | Random Forest | 1.0000 |
 
-: Table 1: Summary of Independent Test Accuracy
-
 Together with the perfect cross-validation accuracy and zero cross-validation standard deviation, these results suggest that the Random Forest model was highly effective and consistent in distinguishing the four tumour classes in the original dataset. 
 
-# STAT 847: Extension - Stability selection
+## STAT 847: Extension 
 
-#### Stability selection - Results and discussion
+### Stacking
+
+\include results
+
+### Stability selection
 
 #### Selection of stable genes
+
+**Table 8: Summary of stability selection results**
 
 | Measure                       | Result |
 |-------------------------------|--------|
@@ -790,8 +793,6 @@ Together with the perfect cross-validation accuracy and zero cross-validation st
 | Selection frequency threshold | 0.80   |
 | Minimum number of selections  | 32     |
 | Number of stable genes        | 30     |
-
-: Table 1: Summary of stability selection results
 
 The stability selection procedure was applied to the 2,308 genes using 40 random subsamples, with 75% of the observations from each class selected in each subsample. The selection frequency of each gene was calculated based on the number of subsamples in which it was selected. A threshold of 0.80 was used to identify stable genes.
 
@@ -809,6 +810,8 @@ Figure 2 presents the selection frequencies of the 30 most frequently selected g
 
 #### Repeated Cross-Validation Performance
 
+**Table 9: Repeated cross-validation performance of the two methods**
+
 +-----------------------------------+----------------+--------------------+
 | Method                            | Mean accuracy  | Standard deviation |
 +===================================+================+====================+
@@ -817,7 +820,6 @@ Figure 2 presents the selection frequencies of the 30 most frequently selected g
 | Stability selection + Elastic Net | 0.9957         | 0.9957             |
 +-----------------------------------+----------------+--------------------+
 
-: Table 2: Repeated cross-validation performance of the two methods
 
 The standard Elastic Net model achieved a mean accuracy of 1 (SD = 0), whereas the stability selection followed by Elastic Net achieved a mean accuracy of 0.9957 (SD = 0.9957).
 
@@ -841,14 +843,14 @@ The consistency of gene selection was further examined using the Jaccard similar
 
 #### Performance on the test dataset
 
-The final models were fitted using the complete training dataset and evaluated using the original test dataset. The classification accuracies of the two methods are presented in Table 3.
+The final models were fitted using the complete training dataset and evaluated using the original test dataset. The classification accuracies of the two methods are presented in Table 10.
+
+**Table 10. Classification accuracy on the original test dataset**
 
 | Method                            | Test accuracy |
 |-----------------------------------|---------------|
 | Standard Elastic Net              | 1             |
 | Stability selection + Elastic Net | 1             |
-
-: Table 3. Classification accuracy on the original test dataset
 
 Both the standard Elastic Net model and the stability selection followed by Elastic Net achieved a test accuracy of 1.
 
@@ -866,6 +868,8 @@ The confusion matrices were also examined to compare the classification performa
 
 A threshold sensitivity analysis was conducted to examine how the selection frequency threshold affected the number of selected genes and the classification accuracy. Four thresholds were considered: 0.60, 0.70, 0.80, and 0.90.
 
+**Table 11. Results of the threshold sensitivity analysis**
+
 | Selection frequency threshold | Number of selected genes | Test accuracy |
 |-------------------------------|--------------------------|---------------|
 | 0.60                          | 39                       | 1             |
@@ -873,13 +877,9 @@ A threshold sensitivity analysis was conducted to examine how the selection freq
 | 0.80                          | 31                       | 1             |
 | 0.90                          | 24                       | 1             |
 
-: Table 5. Results of the threshold sensitivity analysis
-
-Table 5 shows the test accuracy obtained using the different selection frequency thresholds. As the threshold increases, the selection procedure becomes more restrictive, retaining only genes that are selected more frequently across the sub-samples. This may reduce the number of selected genes, although the effect on classification accuracy depends on the predictive information retained by the selected genes.
+Table 11 shows the test accuracy obtained using the different selection frequency thresholds. As the threshold increases, the selection procedure becomes more restrictive, retaining only genes that are selected more frequently across the sub-samples. This may reduce the number of selected genes, although the effect on classification accuracy depends on the predictive information retained by the selected genes.
 
 Overall, stability selection provides an additional way to assess the consistency of gene selection rather than relying only on the coefficients obtained from a single Elastic Net model. The comparison with standard Elastic Net helps to examine whether selecting more consistently identified genes can maintain or improve classification performance while reducing the number of predictors.
-
-
 
 
 ------------------------------------------------------------------------
