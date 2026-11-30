@@ -417,10 +417,10 @@ In addition to classification, Random Forest provides variable-importance measur
 
 (Lay et al., 2016) - Linear Algebra an its Applications
 
-(Hastie et al., 2009, p. 55) - Elements of Statistical learning
+(Hastie et al., 2009) - Elements of Statistical learning
 
 (Roch, et al., 2025) - Mathematical methods in Data Science
 
-(Ng, 2019, pg. 5) - Andrew Ng notes on machine learning (from Stanford CS229 class)
+(Ng, 2019) - Andrew Ng notes on machine learning (from Stanford CS229 class)
 
 
