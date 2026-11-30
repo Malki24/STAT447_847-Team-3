@@ -419,6 +419,39 @@ In addition to classification, Random Forest provides variable-importance measur
 
 
 # Results and Discussion
+### Penalization Methods 
+
+#### 1. Comparison of Penalization Methods
+
+| Method      | Optimal lambda | Mean CV accuracy (%) | SD(%)  |
+|-------------|----------------|----------------------|--------|
+| Ridge       | 0.0001         | 0.9825               | 0.0050 |
+| Lasso       | 0.0001         | 0.9984               | 0.0050 |
+| Elastic Net | 0.0001         | 1                    | 0      |
+
+: Table 1: Summary of the selected penalization method and the corresponding optimal tuning parameter for each method.
+
+As shown in Table 1, Elastic Net regression achieved the highest mean cross-validation accuracy with the lowest variability. The same optimal lambda value was selected as the optimal lambda value for all three penalization methods.
+
+#### 2. Distribution of Cross-Validation Accuracy
+
++--------------------------------------------------------------------------------------------------------------+-----------------------------------------------------------------------------------------------------------+
+|                                                                                                              |                                                                                                           |
++==============================================================================================================+===========================================================================================================+
+| ![Figure 3: Distribution across all lambda values.](Penalization_Results/Plots/Selected_Lambda_Accuracy.png) | ![Figure 4: Distribution at selected lambda values.](Penalization_Results/Plots/Repeated_CV_Accuracy.png) |
+|                                                                                                              |                                                                                                           |
+| Figure 3: Distribution across all lambda values.                                                             | Figure 4: Distribution at selected lambda values.                                                         |
++--------------------------------------------------------------------------------------------------------------+-----------------------------------------------------------------------------------------------------------+
+
+Figure 1 shows that Elastic Net has relatively wide distribution, indicating considerable variation in classification accuracy across repeated cross-validation runs. In contrast, LAsso and Ridge have more concentrated distributions, with most accuracy values around 0.94–0.99, suggesting greater consistency. Figure 2 compares the methods at their selected lambda values, where all three achieve accuracy close to 1.00, although Ridge exhibits the narrowest distribution and the least variability. Overall, Elastic Net and Lasso achieve slightly higher accuracy in some repetitions, while Ridge demonstrates more stable performance across repeated cross-validation runs.
+
+#### 3. Independent Test Performance
+
+![Figure 5: Independent test accuracy confusio matrix](Penalization_Results/Plots/Test_Confusion_Matrix.png)
+
+According to the Figure 5, the independent test accuracy is 100% as there are no any misclassifications.
+
+Overall, among the three penalization methods (Lasso, Ridge, and Elastic Net), Elastic Net regression demonstrated the best performance on the Khan dataset, achieving high predictive accuracy on the independent test data.
 
 
 ## Support vector machine
