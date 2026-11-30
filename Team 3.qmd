@@ -254,4 +254,60 @@ The elastic net is our winner from the three different penalization methods It c
 ## Marginal Screening
 
 
+
+
+
+
+
+## Wide data methods
+
+In high dimensional data classification problems, handling many parameters using traditional classification methods is computationally expensive. Therefore, supervised machine learning techniques were used to overcome this problem. Two classification techniques were investigated: Linear Support Vector Machines (SVM) and Random Forest (RF). 
+
+### Support Vector Machine (SVM)
+
+The main objective of SVM is to identify an optimal hyperplane that separates observations belonging to different classes while maximizing the margin between them.  
+
+Mathematically, a linear hyperplane can be represented as:  
+$$
+\mathbf{w}^{T}\mathbf{x}+b=0,
+$$
+
+where (\mathbf{w}) is the weight vector, (\mathbf{x}) is the input feature vector, and (b) is the bias (intercept) term.
+
+Once the hyperplane is established, a new observation can be classified according to the sign of its decision function:
+
+$$
+h(\mathbf{x}_i)=
+\begin{cases}
++1, & \text{if } \mathbf{w}^{T}\mathbf{x}_i+b\geq 0,\
+-1, & \text{if } \mathbf{w}^{T}\mathbf{x}_i+b<0.
+\end{cases}
+$$
+
+Thus, observations on or on the positive side of the hyperplane are classified as class (+1), while observations on the negative side are classified as class (-1).
+
+The optimal hyperplane is determined by maximizing the margin, which is the distance between the separating hyperplane and the nearest observations from each class. 
+
+A linear Support Vector Machine classifier was implemented using the caret package in R to investigate its performance on both simulated and original Khan datasets. The cost parameter ((C)) was tuned using a grid of 30 candidate values ranging from (10^{-3}) to (10^{1}). For each candidate value, the model was evaluated using 5-fold cross-validation repeated five times. The value of (C) that achieved the highest mean cross-validation accuracy was selected as the optimal tuning parameter. After selecting the optimal cost parameter, the SVM model was fitted using the training data, and the fitted model was then used to predict the class labels of both the training and test observations.
+
+
+### Random Forest
+
+Random Forest is an ensemble learning method that constructs a collection of decision trees and combines their predictions to improve classification performance and reduce overfitting. Each decision tree is constructed using a bootstrap sample drawn from the original training data. At each split, only a randomly selected subset of predictors is considered when determining the best split. The number of predictors considered at each split, denoted by (m_{\text{try}}), is an important tuning parameter that influences the performance of the model.
+
+For classification, each tree provides a predicted class label, and the final prediction is determined by majority voting across all trees. Mathematically, the predicted class for an observation (\mathbf{x}) can be expressed as:
+
+$$
+\hat{y}(\mathbf{x}) =
+\underset{k\in{1,\ldots,K}}{\operatorname{argmax}}
+\sum_{b=1}^{B}
+I\left(T_b(\mathbf{x})=k\right),
+$$
+
+where (B) is the total number of trees, (T_b(\mathbf{x})) represents the predicted class from the (b)-th tree, (K) is the number of classes, and (I(\cdot)) is an indicator function that equals 1 when the condition is satisfied and 0 otherwise.
+
+In the analysis, Random Forest models were constructed using 500 decision trees. The (m_{\text{try}}) tuning parameter was optimized using repeated 5-fold cross-validation with five repetitions. The candidate values considered for (m_{\text{try}}) were 5, 15, 30, 50, and 100. The value that achieved the highest mean cross-validation accuracy was selected as the optimal tuning parameter. After selecting the optimal value, the final Random Forest model was fitted using the entire training dataset.
+
+In addition to classification, Random Forest provides variable-importance measures that help identify the predictors that contribute most to the classification process. This is particularly useful for high-dimensional datasets, where the number of predictors can be substantially larger than the number of observations.
+
 ---
