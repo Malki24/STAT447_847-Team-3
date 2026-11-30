@@ -608,6 +608,27 @@ According to the Figure 5, the independent test accuracy is 100% as there are no
 
 Overall, among the three penalization methods (Lasso, Ridge, and Elastic Net), Elastic Net regression demonstrated the best performance on the Khan dataset, achieving high predictive accuracy on the independent test data.
 
+### PCA - Results and discussion
+
+#### Explained Variance
+
+![Figure 1. Proportion of variance explained by the principal components](images/Scree_Plot.png)
+
+Figure 1 shows the proportion of variance explained by each principal component. The proportion of variance explained decreases as the number of principal components increases, indicating that the first few components capture more variation in the original predictor variables than the subsequent components. The cumulative proportion of variance explained also increases as additional components are included. This demonstrates how PCA reduces the dimensionality of the dataset while retaining the variation present in the original gene-expression variables.
+
+#### Selection of Principal Components
+
+![Figure 2: PCA CV accuracy with the optimal number of components](images/PCA_CV_Accuracy_Optimal.png) Figure 2 shows the mean cross-validation accuracy obtained for different numbers of principal components, together with the corresponding standard errors. According to the results, the highest mean cross-validation accuracy was achieved using 16 principal components, with a mean accuracy of 0.8806. The results indicate that there is a rapid increase in the mean cv accuracy with the increment of the number of PCs until the number of PCs reach 6. After that a slight fluctuation can be seen mostly with increments in the mean cv accuracy with the number of PCs. Based on the cross-validation results, 16 principal components were selected for the final multinomial logistic regression model.
+
+#### Independent Test Performance
+
+The final PCA-based multinomial logistic regression model was fitted using the selected number of principal components and evaluated on the independent test dataset.
+
+![Figure 3: PCA independent test confusion matrix](images/PCA_Confusion_Matrix.png)
+
+The model achieved a test accuracy of 0.8, indicating that 80% of the observations in the independent test dataset were correctly classified.
+
+Overall, PCA provided a way to reduce the number of predictor variables before applying multinomial logistic regression. These results demonstrate the classification performance of the PCA-based approach for the Khan dataset.
 
 ## Support vector machine
 
