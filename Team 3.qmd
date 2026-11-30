@@ -116,11 +116,16 @@ $$\mathrm{CV}_{\mathrm{error}}
 
 When $p \gg n$, the different coefficient vectors can produce identical fitted values on the training data. We saw the outrageous results received when applying OLS to this type of problem earlier, it minimizes the residual sum of squares without placing a penalty on coefficient size.
 
-Penalization adds a penalty term to the fitting objective. If two coefficient vectors fit the training data equally well, the penalized objective favours the one with the smaller penalty. It can also favour a slightly worse training fit if that it has a sufficiently smaller penalty. This is the bias-variance trade-off. By shrinking the coefficients we introduce bias, but it can also make the fitted model less sensitive to changes in the training sample. If the reduction in variance outweighs the increase in squared bias, prediction error can decrease. This helps us deal with poorly behaved weights.
+Penalization adds a penalty term to the fitting objective. If two coefficient vectors fit the training data equally well, the penalized objective favors the one with the smaller penalty. It can also favor a slightly worse training fit if that it has a sufficiently smaller penalty. This is the bias-variance trade-off. By shrinking the coefficients we introduce bias, but it can also make the fitted model less sensitive to changes in the training sample. If the reduction in variance outweighs the increase in squared bias, prediction error can decrease. This helps us deal with poorly behaved weights.
 
 ### Ridge Regression:
 
 Ridge allows us to reduce the freedom given ro the weights by introducing a bounded disk such that the magnitude of those coefficients cannot exceed the boundaries of the closed ball of radius $\sqrt{s}$. The Larger we set the penalty, the closer the shrinkage of the coefficients goes to zero. This will improve upon the result we got from OLS as it generates some stability by bounding the possible values the coefficients can take.
+
+Ridge uses the L2 constraint, $\sum_{j=1}^{p} \beta_j^2 \le s$, where s is the constraint bound, also known as the budget. It sets the maximum allowed sum of squared coefficients via the aforementioned closed ball,
+
+$$s = \sum_{k=1}^{4}\sum_{j=1}^{2308}
+    \widehat{\beta}_{kj}(\lambda)^2.$$
 
 ### Uniqueness of the Ridge Fit
 
@@ -128,7 +133,7 @@ Earlier we explored how OLS gives an infinite set of solutions for the linearly 
 
 Let $n$ be the number of samples in the training split, let $\boldsymbol{\beta}_k$ be the gene coefficients for class $k$, and let $a_k$ be its intercept. The class score for sample $i$ is $\eta_{ik}=a_k+\mathbf{x}_i^\top\boldsymbol{\beta}_k$. At a fixed $\lambda>0$, the ridge objective is
 
-$$Q(a,B)
+$$Q(β_{0},B)
 =
 \frac{1}{n}\sum_{i=1}^{n}
 \left[
@@ -137,7 +142,8 @@ $$Q(a,B)
 +
 \frac{\lambda}{2}\sum_{k=1}^{4}\|\boldsymbol{\beta}_k\|_2^2.$$
 
-Adding the same constant to all four intercepts leaves the softmax probabilities unchanged. To specify a unique set of intercepts, we impose $a_1+a_2+a_3+a_4=0$.
+Where $$B = \bigl[\boldsymbol{\beta}_1 \quad \boldsymbol{\beta}_2
+    \quad \boldsymbol{\beta}_3 \quad \boldsymbol{\beta}_4\bigr].$$ Adding the same constant to all four intercepts leaves the softmax probabilities unchanged. To specify a unique set of intercepts, we impose a sum to zero constraint: $a_1+a_2+a_3+a_4=0$.
 
 To prove uniqueness, consider any direction $(u,V)$ in the parameter space, where $u_k$ changes the intercept and $\mathbf{v}_k$ changes the gene coefficients for class $k$. The change in the score is $d_{ik}=u_k+\mathbf{x}_i^\top\mathbf{v}_k$. If $p_{ik}$ is the softmax probability for class $k$, the second derivative of $Q$ along this direction is
 
@@ -152,12 +158,100 @@ $$\frac{1}{n}\sum_{i=1}^{n}
 
 Each weighted variance is non-negative. If any $\mathbf{v}_k$ is nonzero, the ridge term makes the second derivative strictly positive. If all $\mathbf{v}_k=0$ and the direction is nonzero, then $d_{ik}=u_k$. Since $\sum_{k=1}^{4}u_k=0$, the four $u_k$ cannot all be equal. Every softmax probability is positive, so the weighted variance is strictly positive in this case as well.
 
-Thus $Q$ is strictly convex under the intercept constraint. A minimum exists because bounded objective values force the gene coefficients to stay bounded, and with all four classes represented in the training split, unbounded differences between intercepts would make the loss diverge. Therefore the ridge fit is unique for a fixed $\lambda>0$, even though $p=2308>n$. (Hastie et al., 2008, p. 63)
+Thus $Q$ is strictly convex under the intercept constraint. A minimum exists because bounded objective values force the gene coefficients to stay bounded, and with all four classes represented in the training split, unbounded differences between intercepts would make the loss diverge. Therefore the ridge fit is unique for a fixed $\lambda>0$, even though $p=2308>n$. (Hastie et al., 2008, p. 63) and (Roch, et al., 2025)
+
+### Lasso Regression
+
+Lasso uses the L1 constraint, $\sum_{j=1}^{p} \beta_j^2 \le s$. This creates an n-dimensional cross-polytope, also known as an $\ell_1$ ball. For the two dimensional case, this creates a diamond centered about the axis. These constraints give corners at their extremes, setting some constants to zero. A larger λ will generally mean a fewer set of non-zero coefficients.
+
+This method proved useful in the cases where only a subset of the data set carried class information, allowing any irrelevant coefficients to tend to zero, but it came at a cost. By discarding the weak genes that are jointly informative, we lost out on any potential correlation that could have led to be a major contributor. Here s is calculated as fllows:
+
+$$s_{\mathrm{lasso}}
+= \sum_{k=1}^{4}\sum_{j=1}^{2308}
+  \left|\widehat{\beta}_{kj}(\lambda)\right|.$$
+
+### Uniqueness of the Lasso Fit
+
+For the Khan data, let $N$ be the number of observations in the training split, let $p=2308$ be the number of gene-expression predictors, and let $g_i$ be the observed tumor class of sample $i$. As in the ridge model, the score for class $k$ is $\eta_{ik}=\beta_{k0}+\mathbf{x}_i^\top\boldsymbol{\beta}_k$. At a fixed $\lambda>0$, the multinomial lasso minimizes
+
+$$Q(β_{0},B)
+=
+\frac{1}{n}\sum_{i=1}^{n}
+\left[
+\log\!\left(\sum_{k=1}^{4}e^{\eta_{ik}}\right)-\eta_{i,y_i}
+\right]
++
+\lambda\sum_{k=1}^{4}\sum_{j=1}^{2308}|\beta_{kj}|.$$
+
+where $\beta_{kj}$ is the coefficient of gene $j$ for class $k$. The intercepts are unpenalized, and we fix $\beta_{40}=0$ as in the ridge model (Hastie et al., 2009, pg. 68-69, 661-662).
+
+Suppose there are two minimizers. For each training sample $i$, let $d_{ik}$ be the difference between their scores for class $k$. Along the line segment joining the two minimizers, the second derivative of the negative log-likelihood is
+
+$$\frac{1}{n}\sum_{i=1}^{n}
+\underbrace{\left[
+\sum_{k=1}^{4}p_{ik}d_{ik}^2
+-
+\left(\sum_{k=1}^{4}p_{ik}d_{ik}\right)^2
+\right]}_{\text{weighted variance of the four score changes}},$$
+
+where $p_{ik}$ is the fitted probability at the current point on the segment. As in the ridge proof, each bracket is a weighted variance. All four probabilities are positive, so the variance is strictly positive whenever the four score differences for a sample are unequal.
+
+If the two minimizers gave different probabilities for any training sample, its four score differences would be unequal. The negative log-likelihood would then be strictly convex along the segment. The absolute-value penalty is convex, so the objective at the midpoint would be strictly below the common minimum, a contradiction. Therefore all minimizers give the same fitted probabilities on the training data (Roch, 2025, section 3.4).
+
+The coefficient vectors may still differ. The $L_1$ penalty is linear along segments where the coefficients keep the same signs, so it does not supply the strictly positive curvature used in the ridge proof. This argument establishes uniqueness of the fitted training probabilities. Uniqueness of the coefficient vectors for the specific Khan fit would require a separate check.
+
+### Elastic Net
+
+Elastic net puts us on a more advantageous position for this scenario: we can create a closed ball boundary conditions of ridge regression while imposing the restrictions of lasso. This means we can kill some predictors while having the freedom to bend the straight boundaries to accommodate a better fit.
+
+We do this by combining the L1 lasso and L2 ridge penalties. L2 stabilizes the correlated coefficients while L1 sets some coefficients to zero, and our penalization constant λ controls the overall shrinkage just as before. We control their contributions via the α coefficient. $0<α<1$ where 0 leans toward ridge and 1 leans toward lasso.
+
+This presents a valuable effect the Khan data set, related genes may share weights while others are excluded. A gene will be excluded if its coefficients are zero in all four classes. We can compare our choices for α by tuning λ during cross-validation.
+
+### Uniqueness of the Elastic Net Fit
+
+For the Khan data, we use the same class scores $\eta_{ik}=\beta_{k0}+\mathbf{x}_i^\top\boldsymbol{\beta}_k$ as in the ridge and lasso models. Let $\boldsymbol{\beta}_0$ contain the four intercepts and let $\boldsymbol{\beta}$ contain the gene coefficients for all four classes. At a fixed $\lambda>0$, the elastic net objective is
+
+$$Q(\boldsymbol{\beta}_0,\boldsymbol{\beta})
+=
+\frac{1}{n}\sum_{i=1}^{n}
+\left[
+\log\!\left(\sum_{k=1}^{4}e^{\eta_{ik}}\right)-\eta_{i,y_i}
+\right]
++
+\lambda\sum_{k=1}^{4}
+\left[
+\alpha\|\boldsymbol{\beta}_k\|_1
++
+\frac{1-\alpha}{2}\|\boldsymbol{\beta}_k\|_2^2
+\right].$$
+
+Here $\|\boldsymbol{\beta}_k\|_1=\sum_{j=1}^{p}|\beta_{kj}|$ and $\|\boldsymbol{\beta}_k\|_2^2=\sum_{j=1}^{p}\beta_{kj}^2$, with $p=2308$. We used $\alpha=0.5$, so both penalties contribute. The intercepts are unpenalized and satisfy $\sum_{k=1}^{4}\beta_{k0}=0$.
+
+To prove uniqueness, consider the smooth part of the objective, which consists of the multinomial loss and the quadratic penalty. As in the ridge proof, let $u_k$ and $\mathbf{v}_k$ be the changes in the intercept and gene coefficients for class $k$, and let $d_{ik}=u_k+\mathbf{x}_i^\top\mathbf{v}_k$. The second derivative of the smooth part in this direction is
+
+$$\frac{1}{n}\sum_{i=1}^{n}
+\left[
+\sum_{k=1}^{4}p_{ik}d_{ik}^2
+-
+\left(\sum_{k=1}^{4}p_{ik}d_{ik}\right)^2
+\right]
++
+\lambda(1-\alpha)\sum_{k=1}^{4}\|\mathbf{v}_k\|_2^2.$$
+
+Because $\lambda(1-\alpha)>0$, this expression is strictly positive if any $\mathbf{v}_k$ is nonzero. If the direction changes only the intercepts, then $\sum_{k=1}^{4}u_k=0$ ensures that a nonzero direction has unequal $u_k$ values. Since every $p_{ik}$ is positive, the weighted variance is then strictly positive. Thus the smooth part is strictly convex under the intercept constraint. Adding the convex absolute-value penalty preserves strict convexity.
+
+A minimum exists by the same argument as for ridge. The quadratic penalty bounds the gene coefficients on every bounded sublevel of $Q$. With all four classes represented, the loss and the sum-to-zero constraint also bound the intercepts. Therefore the elastic net fit is unique for a fixed $\lambda>0$ and $\alpha=0.5$, even though $p>n$.
 
 ### Results
 
-Ridge regression averaged a 97.30% accuracy rating in the nested CV approach. The standard deviation was about 1.68 percentage points across the ten repeats.
+Elastic net averaged a 99.37% accuracy rating in the nested CV approach with a standard deviation of 0.82 percentage points across ten repeats. Compare to lasso and ridge, which scored 97.30% and 97.78% mean accuracy and 1.69 and 1.11 percentage points respectively.
 
+\################# insert graphs \#############################
+
+The elastic net is our winner from the three different penalization methods It correctly classified all 20 Khan test samples with a mixing parameter α of 0.5 and an optimal tuning parameter λ of 0.3306.
+
+## Marginal Screening
 
 
 ---
