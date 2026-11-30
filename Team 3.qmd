@@ -777,13 +777,26 @@ Together with the perfect cross-validation accuracy and zero cross-validation st
 
 ### Stacking
 
-\include results
+The below table shows the results of the stacking section.
+
+**Table 8: Summary of Stacking results**
+
+| Method | Mean CV Accuracy | SD Accuracy |
+|------|------|------|
+|   Elastic Net  |  0.9937    |   0.0082   |
+|   Marginal Screening   |   0.9714   |  0.0180    |
+|  PLS classifier    |   0.9873   |   0.0133   |
+|   Random Forest   |   0.9841   |   0.0112   |
+|  Stack 3    |   0.9929   |   0.0101   |
+|   Stack 4   |   1   |    0  |
+
+The cross-validation results indicate that all six methods achieved high classification accuracy on the Khan data set, with mean CV accuracy ranging from 0.9714 to 1.0000. These results suggest that combining multiple learning methods through stacking can provide highly competitive predictive performance. However, the improvement of Stack 4 over Elastic Net and Stack 3 is relatively small. Therefore, it is difficult to conclude that Stack 4 is substantially better based on mean CV accuracy alone.
 
 ### Stability selection
 
 #### Selection of stable genes
 
-**Table 8: Summary of stability selection results**
+**Table 9: Summary of stability selection results**
 
 | Measure                       | Result |
 |-------------------------------|--------|
@@ -810,7 +823,7 @@ Figure 2 presents the selection frequencies of the 30 most frequently selected g
 
 #### Repeated Cross-Validation Performance
 
-**Table 9: Repeated cross-validation performance of the two methods**
+**Table 10: Repeated cross-validation performance of the two methods**
 
 +-----------------------------------+----------------+--------------------+
 | Method                            | Mean accuracy  | Standard deviation |
@@ -845,7 +858,7 @@ The consistency of gene selection was further examined using the Jaccard similar
 
 The final models were fitted using the complete training dataset and evaluated using the original test dataset. The classification accuracies of the two methods are presented in Table 10.
 
-**Table 10. Classification accuracy on the original test dataset**
+**Table 11. Classification accuracy on the original test dataset**
 
 | Method                            | Test accuracy |
 |-----------------------------------|---------------|
@@ -868,7 +881,7 @@ The confusion matrices were also examined to compare the classification performa
 
 A threshold sensitivity analysis was conducted to examine how the selection frequency threshold affected the number of selected genes and the classification accuracy. Four thresholds were considered: 0.60, 0.70, 0.80, and 0.90.
 
-**Table 11. Results of the threshold sensitivity analysis**
+**Table 12. Results of the threshold sensitivity analysis**
 
 | Selection frequency threshold | Number of selected genes | Test accuracy |
 |-------------------------------|--------------------------|---------------|
@@ -877,7 +890,7 @@ A threshold sensitivity analysis was conducted to examine how the selection freq
 | 0.80                          | 31                       | 1             |
 | 0.90                          | 24                       | 1             |
 
-Table 11 shows the test accuracy obtained using the different selection frequency thresholds. As the threshold increases, the selection procedure becomes more restrictive, retaining only genes that are selected more frequently across the sub-samples. This may reduce the number of selected genes, although the effect on classification accuracy depends on the predictive information retained by the selected genes.
+Table 12 shows the test accuracy obtained using the different selection frequency thresholds. As the threshold increases, the selection procedure becomes more restrictive, retaining only genes that are selected more frequently across the sub-samples. This may reduce the number of selected genes, although the effect on classification accuracy depends on the predictive information retained by the selected genes.
 
 Overall, stability selection provides an additional way to assess the consistency of gene selection rather than relying only on the coefficients obtained from a single Elastic Net model. The comparison with standard Elastic Net helps to examine whether selecting more consistently identified genes can maintain or improve classification performance while reducing the number of predictors.
 
