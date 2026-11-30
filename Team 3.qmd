@@ -1,9 +1,55 @@
 ---
-title: "STAT 447/847 - Staistical Machine Learning for Data Science Course Project - Team 3"
-Author: Wes, Prabavi, Malki
-format: pdf
-editor: visual
+format:
+  pdf:
+    toc: false
+    number-sections: true
+    geometry: margin=1in
+    include-in-header:
+      text: |
+        \usepackage{array}
 ---
+
+\thispagestyle{empty}
+\begin{center}
+\vspace*{2cm}
+
+{\Large \textbf{STAT 447/847 Statistical Machine Learning for Data Science Course Project}}
+
+\vspace{1cm}
+
+{\LARGE \textbf{Prediction When $p \gg n$}}
+
+\vspace{1.5cm}
+
+{\large \textbf{Team 3}}
+
+\vspace{1cm}
+
+{\large \textbf{Team Members}}
+
+\vspace{0.5cm}
+
+
+Wes White -  Student Number - STAT 447\\
+Vindya Prabhawi K.E.D - 11396735 - STAT 847 \\
+Malki Gunawardhana Mudalige - 11449082 - STAT 847 \\
+
+
+\vspace{2cm}
+
+{\large Department of Mathematics and Statistics}
+
+\vspace{0.3cm}
+
+{\large University of Saskatchewan}
+
+\vspace{0.8cm}
+
+{\large November 30, 2026}
+\end{center}
+
+\clearpage
+
 
 # Introduction:
 
