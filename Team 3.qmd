@@ -19,8 +19,6 @@ The Khan data set contains 83 samples across the four tumor classes, with 63 use
 
 The Khan data set contains 83 observations, with 63 in the training set and 20 in the test set. Each observation has 2,308 gene-expression measurements as predictors and belongs to one of four tumor classes. With far more predictors than training observations ($p \gg n$), a model can fit the training data closely and still perform poorly on new observations. The training classes are also unevenly represented. Class 2 is the most common, with 23 observations (36.51%), while Class 1 is the least common, with 8 observations (12.70%). This makes it useful to examine performance by class alongside overall accuracy.
 
-\### place the graphs from Exploratory data analysis (slide 4) here
-
 We compared four strategies: penalization, marginal screening, dimension reduction, and methods that can be applied directly to high-dimensional data, including random forests and support vector machines. Elastic net performed best among the standalone models in cross-validation and tied with random forest for the highest test accuracy.
 
 # Data and Simulation Design:
@@ -29,7 +27,12 @@ We compared four strategies: penalization, marginal screening, dimension reducti
 
 In the Khan predictor matrix, each row represents one tumor sample, and each of the columns represents a single gene expression. The $x_{\text{ij}}$ entry is the expression measurement for the $j^{\text{th}}$ gene in the $i^{\text{th}}$ sample, and the response, $y_{\text{i}}$, represents the tumor class for each sample. There are 83 samples in the object, supplied as 63 training and 20 test observations, with 2,308 predictors and four tumor classes.
 
-\### EDA plots, bar graph, boxplot
+|  |  |
+|------------------------------------|------------------------------------|
+| ![Fig1: Distribution of observations by tumour class.](images/Khan_Class_Distribution-01.png)Figure 1: Distribution of observations by tumour class. | ![Fig2: Sample median gene expression](images/Khan_Sample_Median_Expression-01.png)Figure 2: Sample median gene expression |
+
+As shown in Figure 1, the Khan dataset exhibits class imbalance, with Class 2 accounting for the largest proportion of observations (36.51%), while Class 1 represents the smallest proportion (12.7%). Figure 2 illustrates the distribution of gene expression across the four classes. Class 4 exhibits comparatively high variability, whereas Class 3 has the highest median gene expression and the lowest variability.
+
 
 # Simulated Data
 
