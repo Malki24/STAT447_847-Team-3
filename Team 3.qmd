@@ -379,13 +379,8 @@ The fitted model was used to estimate the class probabilities for each test obse
 
 In addition, a confusion matrix was constructed to examine the classification performance across the four tumour classes.
 
-### Results
+## Dimension Reduction
 
-Elastic net averaged a 99.37% accuracy rating in the nested CV approach with a standard deviation of 0.82 percentage points across ten repeats. Compare to lasso and ridge, which scored 97.30% and 97.78% mean accuracy and 1.69 and 1.11 percentage points respectively.
-
-\################# insert graphs \#############################
-
-The elastic net is our winner from the three different penalization methods It correctly classified all 20 Khan test samples with a mixing parameter α of 0.5 and an optimal tuning parameter λ of 0.3306.
 
 # Marginal Screening
 
