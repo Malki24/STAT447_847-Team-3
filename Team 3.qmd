@@ -381,6 +381,45 @@ In addition, a confusion matrix was constructed to examine the classification pe
 
 ## Dimension Reduction
 
+### PCA - Principal component analysis
+
+Principal Component Analysis (PCA) is an unsupervised dimensionality reduction technique that transforms the original correlated predictors into a smaller set of uncorrelated variables called principal components (PCs). In this analysis, PCA was used to reduce the dimensionality of the gene-expression data, followed by multinomial logistic regression to classify the observations into the four cancer classes.
+
+#### Methodology
+
+Initially, the gene-expression predictors were standardized to have zero mean and unit variance. Predictors with zero variance were removed before performing PCA. The PCA transformation was then obtained using the covariance matrix of the standardized predictors.
+
+Let $\textbf{X}$ denote the standardized gene-expression data matrix with $(n)$ observations and $(p)$ predictors.The principal components are obtained as linear combinations of the original predictors:
+
+$$ PC_k = X_{{\nu}_{k}}$$
+where ${\nu}_{k}$ is the eigenvector corresponding to the $k^{th}$ largest eigenvalue of the covariance matrix of $\textbf{X}$. he eigenvectors determine the directions of maximum variation in the data, while the corresponding eigenvalues represent the amount of variance explained by each principal component.
+
+The proportion of variance explained (PVE) by the \(k\)-th principal component is calculated as
+
+$$
+  \textrm{PVE}_k = \frac{\lambda_k}{\sum_{j=1}^{p}{\lambda_j}},
+$$
+where $\lambda_k$ is the corresponding eigenvalue. The cumulative proportion of variance explained (CPVE) is given by:
+
+$$
+  \textrm{CPVE}_k = \sum_{k=1}^{K}{\textrm{PVE}_k}
+$$
+A scree plot was used to examine the proportion of variance explained by the principal components.
+
+To evaluate the classification performance, repeated 5-fold cross-validation with five repetitions was employed. Within each fold, zero-variance predictors were removed, and the remaining predictors were standardized using the means and standard deviations calculated from the training portion of that fold. PCA was then performed on the training data, and the validation observations were projected onto the same principal component directions. This ensured that information from the validation data was not used during preprocessing or component estimation.
+
+Different numbers of principal components, ranging from 1 to 20, were investigated. For each selected number of components, multinomial logistic regression was fitted using the corresponding principal component scores as predictors. The classification accuracy was calculated for each validation fold, and the mean cross-validation accuracy was used to identify the optimal number of principal components.
+
+The multinomial logistic regression model estimates the probability of an observation belonging to class $k$, relative to a reference class, as:
+
+$$
+  P(Y_i = k|Z_i) = \frac{\exp\left( \beta_{k0} + \beta_k^TZ_i \right)}{1 + \sum_{j=1}^{K-1}{\exp\left( \beta_{k0} + \beta_k^TZ_i \right)}},
+$$
+where $Z_i$ represents the selected principal component scores for observation $i$, and $K$ is the number of response classes. The predicted class is the one with the highest estimated probability.
+
+Finally, the optimal number of principal components was selected based on the highest mean cross-validation accuracy. The final PCA and multinomial logistic regression model was fitted using the complete training dataset with the selected number of components. Its predictive performance was then evaluated on the independent test dataset using classification accuracy and a confusion matrix to examine the classification performance across the four cancer classes.
+
+
 
 # Marginal Screening
 
