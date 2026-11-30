@@ -506,6 +506,40 @@ To avoid training the meta-learner using predictions from base models fitted on 
 After generating the OOF predictions, the two meta-learners were fitted using the OOF predictions and the original training class labels. Finally, the four base learners were refitted using the complete original training dataset.
 
 # Results and Discussion
+
+###Naive Approach Failure
+
+Table 1 summarizes the training and testing performance, as well as the rank and null space properties of the design matrices to show the reasons to failure of standard ordinary least square method on high dimensional data.
+
+**Table 1. Results of the unpenalized least-squares classifier for the simulated and Khan datasets.**
+
+| Evaluation measure | Simulated data | Khan dataset |
+|:---|---:|---:|
+| Number of training observations | 60 | 63 |
+| Number of predictors including intercept | 2309 | 2309 |
+| Rank of design matrix | 60 | 63 |
+| Null space dimension | 2249 | 2246 |
+| Training accuracy | 1.000 | 1.000 |
+| Test accuracy | 0.446 | 1.000 |
+| Majority-class baseline accuracy | 0.3833 | 0.3651 |
+| Maximum training residual | \(2.287059\times10^{-14}\) | \(3.774758\times10^{-15}\) |
+
+The coefficient non-identifiability was further investigated by comparing two coefficient matrices that produce nearly identical training predictions. The results are presented in Table 2.
+
+**Table 2. Numerical evidence of coefficient non-identifiability.**
+
+| Evaluation measure | Simulated data | Khan dataset |
+|:---|---:|---:|
+| Difference between coefficient matrices | 20 | 20 |
+| Maximum training prediction difference | \(9.545039\times10^{-14}\) | \(5.113778\times10^{-14}\) |
+| Maximum test prediction difference | 7.957297 | 11.00955 |
+
+The unpenalized least-squares classifier achieved a perfect training fit for both simulated data and Khan original data, as indicated by the training accuracy of 1 and the small maximum training residual. However, test accuracy of simulated data was substantially lower, indicating that the model failed to generalize effectively to unseen observations. The perfect test accuracy for Khan dataset might be because of the small test dataset.  
+
+Furthermore, the design matrix was rank-deficient, with a positive null space dimension. And, close to zero value of the maximum training prediction difference provided strong evidence of coefficient non-identifiability on the training dataset. This demonstrates that the estimated coefficients are not uniquely identifiable in the high-dimensional setting.  
+
+Overall, these results demonstrate an important limitation of unpenalized least-squares classification when \(p>n\). Although the model can achieve a perfect training fit, its coefficients are not uniquely identifiable, and its predictive performance on unseen observations may be unreliable. This motivates the use of regularization and other high-dimensional classification methods to improve model stability and generalization.
+
 ### Penalization Methods 
 
 #### 1. Comparison of Penalization Methods
