@@ -110,7 +110,7 @@ $$\mathrm{CV}_{\mathrm{error}}
 \widehat{y}_{r,j,i}\bigl(\widehat{\lambda}^{(4)}_{r,j}\bigr)
 \ne y_i
 \right\}
-\right].$$
+\right]$$
 
 ## Penalization
 
@@ -124,7 +124,7 @@ Ridge allows us to reduce the freedom given ro the weights by introducing a boun
 
 Ridge uses the L2 constraint, $\sum_{j=1}^{p} \beta_j^2 \le s$, where s is the constraint bound, also known as the budget. It sets the maximum allowed sum of squared coefficients via the aforementioned closed ball,
 
-$$s = \sum_{k=1}^{4}\sum_{j=1}^{2308}
+$$s_{ridge} = \sum_{k=1}^{4}\sum_{j=1}^{2308}
     \widehat{\beta}_{kj}(\lambda)^2.$$
 
 ### Uniqueness of the Ridge Fit
@@ -142,7 +142,7 @@ $$Q(β_{0},B)
 +
 \frac{\lambda}{2}\sum_{k=1}^{4}\|\boldsymbol{\beta}_k\|_2^2.$$
 
-Where $$B = \bigl[\boldsymbol{\beta}_1 \quad \boldsymbol{\beta}_2
+$$\text{Where } B = \bigl[\boldsymbol{\beta}_1 \quad \boldsymbol{\beta}_2
     \quad \boldsymbol{\beta}_3 \quad \boldsymbol{\beta}_4\bigr].$$ Adding the same constant to all four intercepts leaves the softmax probabilities unchanged. To specify a unique set of intercepts, we impose a sum to zero constraint: $a_1+a_2+a_3+a_4=0$.
 
 To prove uniqueness, consider any direction $(u,V)$ in the parameter space, where $u_k$ changes the intercept and $\mathbf{v}_k$ changes the gene coefficients for class $k$. The change in the score is $d_{ik}=u_k+\mathbf{x}_i^\top\mathbf{v}_k$. If $p_{ik}$ is the softmax probability for class $k$, the second derivative of $Q$ along this direction is
@@ -164,7 +164,7 @@ Thus $Q$ is strictly convex under the intercept constraint. A minimum exists bec
 
 Lasso uses the L1 constraint, $\sum_{j=1}^{p} \beta_j^2 \le s$. This creates an n-dimensional cross-polytope, also known as an $\ell_1$ ball. For the two dimensional case, this creates a diamond centered about the axis. These constraints give corners at their extremes, setting some constants to zero. A larger λ will generally mean a fewer set of non-zero coefficients.
 
-This method proved useful in the cases where only a subset of the data set carried class information, allowing any irrelevant coefficients to tend to zero, but it came at a cost. By discarding the weak genes that are jointly informative, we lost out on any potential correlation that could have led to be a major contributor. Here s is calculated as fllows:
+This method proved useful in the cases where only a subset of the data set carried class information, allowing any irrelevant coefficients to tend to zero, but it came at a cost. By discarding the weak genes that are jointly informative, we lost out on any potential correlation that could have led to be a major contributor. Here s is calculated as follows:
 
 $$s_{\mathrm{lasso}}
 = \sum_{k=1}^{4}\sum_{j=1}^{2308}
@@ -251,63 +251,80 @@ Elastic net averaged a 99.37% accuracy rating in the nested CV approach with a s
 
 The elastic net is our winner from the three different penalization methods It correctly classified all 20 Khan test samples with a mixing parameter α of 0.5 and an optimal tuning parameter λ of 0.3306.
 
-## Marginal Screening
+# Marginal Screening
+
+Marginal screening reduces the number of predictors by measuring how strongly each gene expression is associated with the tumor classes. For the data set, each of the 63 training samples belongs to one of the four possible tumor classes. By measuring the mean expression, which is one particular gene measured across a group of samples, we can see how it differs across all four classes to see how its expression varies among samples of the same class.
+
+For our implementation, we used what is called the one way ANOVA (analysis of variance), also known as the F-statistic.
+
+$$F_j =
+\frac{(\mathrm{RSS}_{0,j} - \mathrm{RSS}_{1,j})/3}
+     {\mathrm{RSS}_{1,j}/59},
+\qquad j = 1, \ldots, 2308.$$
+
+The limitation here is that a gene can have a low individual score and still contribute to a prediction when combined with another gene. This is the same possible issue we saw with lasso regression, where the termination of predictors could hinder the outcome. For two correlated genes that vary consistently, marginal screening could discard one or both before the classifier can learn their relationship.
+
+### Uniqueness of Marginal Screening
+
+For marginal screening, fix the training fold and the number of genes $k$ to retain. Let $F_j$ denote the $F$-score for gene $j$. Selecting the top $k$ genes is equivalent to choosing a set $S$ that maximizes the total score
+
+$$\max_{\substack{S \subseteq \{1,\ldots,2308\} \\ |S|=k}}
+\sum_{j \in S} F_j.$$
+
+Let $F_{(k)}$ denote the $k$th-highest score. If $F_{(k)} > F_{(k+1)}$, every selected gene scores higher than every excluded gene. Replacing a selected gene with an excluded gene therefore decreases the total score by at least
+
+$$F_{(k)} - F_{(k+1)} > 0.$$
+
+Every other set of $k$ genes requires at least one such replacement, so the top $k$ genes form the unique maximizing set.
+
+If $F_{(k)} = F_{(k+1)}$, swapping the genes in positions $k$ and $k+1$ gives a different set with the same total score. Thus, for our fixed top-20 screening procedure, the scores uniquely determine the selected set exactly when $F_{(20)} > F_{(21)}$. This condition applies separately to each training fold. (Ng, 2019, pg. 5)
+
+## Wide Data Methods
+
+In high dimensional data classification problems, handling many parameters using traditional classification methods is computationally expensive. Therefore, supervised machine learning techniques were used to overcome this problem. Two classification techniques were investigated: Linear Support Vector Machines (SVM) and Random Forest (RF).
 
 
+# Support Vector Machine (SVM)
 
+The main objective of SVM is to identify an optimal hyperplane that separates observations belonging to different classes while maximizing the margin between them.
 
+Mathematically, a linear hyperplane can be represented as:\
 
+$$\mathbf{w}^{T}\mathbf{x}+b=0,$$
 
-
-## Wide data methods
-
-In high dimensional data classification problems, handling many parameters using traditional classification methods is computationally expensive. Therefore, supervised machine learning techniques were used to overcome this problem. Two classification techniques were investigated: Linear Support Vector Machines (SVM) and Random Forest (RF). 
-
-### Support Vector Machine (SVM)
-
-The main objective of SVM is to identify an optimal hyperplane that separates observations belonging to different classes while maximizing the margin between them.  
-
-Mathematically, a linear hyperplane can be represented as:  
-$$
-\mathbf{w}^{T}\mathbf{x}+b=0,
-$$
-
-where (\mathbf{w}) is the weight vector, (\mathbf{x}) is the input feature vector, and (b) is the bias (intercept) term.
+where $\mathbf{w}$ is the weight vector, $\mathbf{x}$ is the input feature vector, and b is the bias (intercept) term.
 
 Once the hyperplane is established, a new observation can be classified according to the sign of its decision function:
 
-$$
-h(\mathbf{x}_i)=
+$$h(\mathbf{x}_i)=
 \begin{cases}
 +1, & \text{if } \mathbf{w}^{T}\mathbf{x}_i+b\geq 0,\\
 -1, & \text{if } \mathbf{w}^{T}\mathbf{x}_i+b<0.
-\end{cases}
-$$
+\end{cases}$$
 
-Thus, observations on or on the positive side of the hyperplane are classified as class (+1), while observations on the negative side are classified as class (-1).
+Thus, observations on or on the positive side of the hyperplane are classified as class $+1$, while observations on the negative side are classified as class $-1$.
 
-The optimal hyperplane is determined by maximizing the margin, which is the distance between the separating hyperplane and the nearest observations from each class. 
+The optimal hyperplane is determined by maximizing the margin, which is the distance between the separating hyperplane and the nearest observations from each class.
 
-A linear Support Vector Machine classifier was implemented using the caret package in R to investigate its performance on both simulated and original Khan datasets. The cost parameter ((C)) was tuned using a grid of 30 candidate values ranging from (10^{-3}) to (10^{1}). For each candidate value, the model was evaluated using 5-fold cross-validation repeated five times. The value of (C) that achieved the highest mean cross-validation accuracy was selected as the optimal tuning parameter. After selecting the optimal cost parameter, the SVM model was fitted using the training data, and the fitted model was then used to predict the class labels of both the training and test observations.
+A linear Support Vector Machine classifier was implemented using the caret package in R to investigate its performance on both simulated and original Khan data sets. The cost parameter $(C)$ was tuned using a grid of 30 candidate values ranging from $10^{-3}$ to $10^{1}$. For each candidate value, the model was evaluated using 5-fold cross-validation repeated five times. The value of C that achieved the highest mean cross-validation accuracy was selected as the optimal tuning parameter. After selecting the optimal cost parameter, the SVM model was fitted using the training data, and the fitted model was then used to predict the class labels of both the training and test observations.
 
 
-### Random Forest
+# Random Forest
 
-Random Forest is an ensemble learning method that constructs a collection of decision trees and combines their predictions to improve classification performance and reduce overfitting. Each decision tree is constructed using a bootstrap sample drawn from the original training data. At each split, only a randomly selected subset of predictors is considered when determining the best split. The number of predictors considered at each split, denoted by (m_{\text{try}}), is an important tuning parameter that influences the performance of the model.
+Random Forest is an ensemble learning method that constructs a collection of decision trees and combines their predictions to improve classification performance and reduce over fitting. Each decision tree is constructed using a bootstrap sample drawn from the original training data. At each split, only a randomly selected subset of predictors is considered when determining the best split. The number of predictors considered at each split, denoted by $m_{\text{try}}$, is an important tuning parameter that influences the performance of the model.
 
-For classification, each tree provides a predicted class label, and the final prediction is determined by majority voting across all trees. Mathematically, the predicted class for an observation (\mathbf{x}) can be expressed as:
+For classification, each tree provides a predicted class label, and the final prediction is determined by majority voting across all trees. Mathematically, the predicted class for an observation $\mathbf{x}$ can be expressed as:
 
-$$
-\hat{y}(\mathbf{x}) =
+$$\hat{y}(\mathbf{x}) =
 \underset{k\in{1,\ldots,K}}{\operatorname{argmax}}
 \sum_{b=1}^{B}
-I\left(T_b(\mathbf{x})=k\right),
-$$
+I\left(T_b(\mathbf{x})=k\right),$$
 
-where (B) is the total number of trees, (T_b(\mathbf{x})) represents the predicted class from the (b)-th tree, (K) is the number of classes, and (I(\cdot)) is an indicator function that equals 1 when the condition is satisfied and 0 otherwise.
+where B is the total number of trees, $T_{b}(x)$ represents the predicted class from the $b_{th}$ tree, K is the number of classes, and I is an indicator function that equals 1 when the condition is satisfied and 0 otherwise.
 
-In the analysis, Random Forest models were constructed using 500 decision trees. The (m_{\text{try}}) tuning parameter was optimized using repeated 5-fold cross-validation with five repetitions. The candidate values considered for (m_{\text{try}}) were 5, 15, 30, 50, and 100. The value that achieved the highest mean cross-validation accuracy was selected as the optimal tuning parameter. After selecting the optimal value, the final Random Forest model was fitted using the entire training dataset.
+In the analysis, Random Forest models were constructed using 500 decision trees. The feature sub-sampling tuning parameter was optimized using repeated 5-fold cross-validation with five repetitions. The candidate values considered for $m_{try}$ were 5, 15, 30, 50, and 100. The value that achieved the highest mean cross-validation accuracy was selected as the optimal tuning parameter. After selecting the optimal value, the final Random Forest model was fitted using the entire training data set.
 
-In addition to classification, Random Forest provides variable-importance measures that help identify the predictors that contribute most to the classification process. This is particularly useful for high-dimensional datasets, where the number of predictors can be substantially larger than the number of observations.
+In addition to classification, Random Forest provides variable-importance measures that help identify the predictors that contribute most to the classification process. This is particularly useful for high-dimensional data sets, where the number of predictors can be substantially larger than the number of observations.
 
----
+------------------------------------------------------------------------
+
