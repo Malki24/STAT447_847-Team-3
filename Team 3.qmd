@@ -435,6 +435,62 @@ The fitted model was used to estimate the class probabilities for each test obse
 
 In addition, a confusion matrix was constructed to examine the classification performance across the four tumour classes.
 
+### Marginal Screening - methodology
+
+#### Marginal screening
+
+Marginal screening is a variable selection technique to reduce the dimensionality of the gene-expression data before fitting the classification model. The Khan dataset contains a large number of gene-expression variables compared with the number of observations. Therefore, selecting a smaller subset of relevant genes is useful for improving computational efficiency and reducing the complexity of the classification model.
+
+In this analysis, genes were ranked using the ANOVA F-statistic. The F-statistic measures the variation between the different tumour classes relative to the variation within the classes. For each gene $(j)$, the F-statistic was calculated as:
+
+$$F_j = \frac{SS_{B,j}/(K-1)}{SS_{W,j}/(n-K)}$$
+
+where $SS_{B,j}$ and $SS_{W,j}$ represent the between-class and within-class sums of squares, respectively, $(K)$ is the number of classes, and $(n)$ is the number of observations.
+
+Genes were ranked in descending order according to their F-statistics. The top 20 genes were selected for subsequent classification. A ridge-penalized multinomial logistic regression model was then fitted using the selected genes. The ridge penalty was fixed at $\lambda=0.1$, with $\alpha=0$.
+
+#### Repeated Cross-Validation
+
+The performance of marginal screening was evaluated using repeated stratified 5-fold cross-validation. The procedure was repeated 10 times, resulting in 50 validation folds. Stratification was used to maintain approximately the same class proportions in the training and validation subsets.
+
+Two approaches to marginal screening were considered to investigate the effect of variable selection on classification accuracy.
+
+##### Screening inside cross-validation
+
+In this approach, gene ranking and selection were performed separately within each training fold. The top 20 genes were identified using only the training observations, and the ridge classifier was fitted using these genes. The fitted model was then used to predict the class labels of the corresponding validation observations.
+
+##### Screening outside cross-validation
+
+In this approach, genes were ranked using the entire training dataset before performing cross-validation. The top 20 genes were selected based on this ranking and used in all cross-validation folds. The ridge classifier was subsequently fitted using the training observations in each fold and evaluated on the corresponding validation observations.
+
+The main difference between these two approaches is whether the validation observations contribute to the gene selection process. Screening inside cross-validation avoids this information leakage, whereas screening outside cross-validation allows information from the validation observations to influence variable selection.
+
+#### Permutation Analysis
+
+A permutation analysis was conducted to further investigate the effect of selection bias on classification accuracy. The original class labels were randomly shuffled while keeping the gene-expression measurements unchanged. This removed the original association between the predictors and the response variable.
+
+The same two screening approaches were then applied to the permuted dataset.
+
+- **Permuted screening inside cross-validation:** Gene ranking and selection were performed using only the permuted training labels within each fold.
+
+- **Permuted screening outside cross-validation:** Gene ranking was performed using all permuted training labels before cross-validation, and the selected genes were used across all folds.
+For both approaches, the top 20 genes were selected, and a ridge-penalized multinomial logistic regression model was fitted using (\lambda=0.1).
+
+The classification accuracies obtained from the permuted responses were compared with those obtained using the original class labels. This comparison helps illustrate whether apparently good classification performance can arise from information leakage even when the original relationship between the predictors and response has been removed.
+
+The majority-class baseline for the permuted responses was also calculated as a reference for evaluating classification performance under the shuffled labels.
+
+#### Performance Evaluation
+
+Classification accuracy was used as the primary performance measure. For each method and repetition, the accuracy was calculated by combining the correct predictions across the five validation folds.
+
+The mean and standard deviation of the repeated cross-validation accuracies were calculated for each method. Boxplots were also used to compare the distributions of classification accuracies across the 10 repetitions.
+
+Finally, the genes were ranked using the complete original training dataset, and the top 20 genes were selected to construct the final ridge classification model. The model was evaluated using the independent test dataset, which was not involved in either gene selection or model fitting.
+
+The test accuracy and confusion matrix were used to assess the final classification performance.
+
+
 ## Dimension Reduction
 
 ### PCA - Principal component analysis
