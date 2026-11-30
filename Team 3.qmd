@@ -501,57 +501,37 @@ Overall, among the three penalization methods (Lasso, Ridge, and Elastic Net), E
 
 ## Support vector machine
 
-The optimal cost parameter (\(C\)), together with the corresponding mean cross-validation accuracy and standard deviation, for both datasets are presented in following table.
+### Wide data Methods 
 
-**Table 3. Optimal cost parameter and cross-validation performance of SVM.**
+#### 1. Comparison of Wide data Methods
 
-| Performance measure | Simulated data | Khan data |
-|:---|---:|---:|
-| Optimal \(C\) | 0.001 | 0.001 |
-| Best CV accuracy | 0.4366 | 0.9843 |
-| CV standard deviation | 0.1477 | 0.0321 |
+| Method      | Optimal tuning parameter | Mean CV accuracy (%) | SD(%)  |
+|-------------|----------------|----------------------|--------|
+| Support Vector Machine       | 0.001         | 0.9843               | 0.0320 |
+| Random Forest     | 100         | 1.0000               | 0.0000 |
 
-Both datasets selected \(C=0.001\) as the optimal cost parameter. A small cost parameter imposes stronger regularization by allowing some classification errors in exchange for a wider margin. The results indicate that stronger regularization provided the best cross-validation performance among the candidate values considered.
+: Table 1: Summary of the wide data methods and the corresponding optimal tuning parameter for each method.
 
-The Khan dataset achieved a substantially higher mean cross-validation accuracy of 98.43%, with a standard deviation of 3.21%, compared with 43.66% and 14.77%, respectively, for the simulated dataset. This suggests that the SVM classification performance was considerably better and more consistent across cross-validation resamples for the original Khan dataset.
+A small cost parameter imposes stronger regularization by allowing some classification errors in exchange for a wider margin. As shown in Table 1, Random Forest achieved the highest mean cross-validation accuracy with the lowest variability.
 
-The training and testing classification accuracies of the fitted SVM models for both datasets are presented in below table.
+#### 2. Distribution of Cross-Validation Accuracy
 
-**Table 4. Training and testing accuracy of SVM.**
+\###comparison Graph
 
-| Performance measure | Simulated data | Khan data |
-|:---|---:|---:|
-| Training accuracy | 0.9833 | 1.0000 |
-| Test accuracy | 0.5400 | 0.9000 |
+#### 3. Independent Test Performance
 
-For the simulated dataset, the SVM model achieved a training accuracy of 98.33%, whereas the test accuracy was considerably lower at 54%. This substantial difference indicates that the model did not generalize well to unseen observations.
+|  | Independent Test Accuracy |
+|:---|---:|
+| Support Vector Machine | 0.9000 |
+| Random Forest | 1.0000 |
 
-In contrast, the linear SVM demonstrated considerably better performance on the original Khan dataset, achieving a training accuracy of 100% and a test accuracy of 90%. The high test accuracy indicates strong classification performance and reasonable generalization to unseen observations, although the difference between training and testing accuracy suggests some degree of overfitting.
+: Table 1: Summary of Independent Test Accuracy
 
-## Random forest
+Together with the perfect cross-validation accuracy and zero cross-validation standard deviation, these results suggest that the Random Forest model was highly effective and consistent in distinguishing the four tumour classes in the original dataset. 
 
-The optimal \(mtry\) value, together with the corresponding mean cross-validation accuracy and cross-validation standard deviation, for both datasets is presented in Table 3.
+# STAT 847: Extension
 
-**Table 5. Optimal tuning parameter and cross-validation performance of Random Forest.**
 
-| Performance measure | Simulated data | Khan data |
-|:---|---:|---:|
-| Optimal \(mtry\) | 100 | 100 |
-| Best CV accuracy | 0.4504 | 1.0000 |
-| CV standard deviation | 0.1068 | 0.0000 |
-
-Table 6 presents a comparison of the training and testing accuracies of the Random Forest models for both datasets.
-
-**Table 6. Training and testing accuracy of Random Forest.**
-
-| Performance measure | Simulated data | Khan data |
-|:---|---:|---:|
-| Training accuracy | 1.000 | 1.000 |
-| Test accuracy | 0.538 | 1.000 |
-
-For both datasets, the optimal number of predictors considered at each split was \(mtry=100\). For the simulated dataset, the Random Forest model achieved 100% training accuracy but only 53.8% test accuracy. Although the model classified all training observations correctly, its performance on unseen observations was considerably lower, indicating poor generalization and potential overfitting.
-
-In contrast, the Random Forest model achieved 100% accuracy on both the training and test sets for the original Khan dataset. Together with the perfect cross-validation accuracy and zero cross-validation standard deviation, these results suggest that the Random Forest model was highly effective and consistent in distinguishing the four tumour classes in the original dataset. 
 
 ------------------------------------------------------------------------
 
