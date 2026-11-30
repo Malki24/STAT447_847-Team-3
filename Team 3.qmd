@@ -413,13 +413,31 @@ Different numbers of principal components, ranging from 1 to 20, were investigat
 The multinomial logistic regression model estimates the probability of an observation belonging to class $k$, relative to a reference class, as:
 
 $$
-  P(Y_i = k|Z_i) = \frac{\exp\left( \beta_{k0} + \beta_k^TZ_i \right)}{1 + \sum_{j=1}^{K-1}{\exp\left( \beta_{k0} + \beta_k^TZ_i \right)}},
+  P(Y_i = k|Z_i) = \frac{\exp\left( \beta_{k0} + \beta_k^TZ_i \right)}{1 + \sum_{j=1}^{K-1}{\exp\left( \beta_{j0} + \beta_j^TZ_i \right)}},
 $$
 where $Z_i$ represents the selected principal component scores for observation $i$, and $K$ is the number of response classes. The predicted class is the one with the highest estimated probability.
 
 Finally, the optimal number of principal components was selected based on the highest mean cross-validation accuracy. The final PCA and multinomial logistic regression model was fitted using the complete training dataset with the selected number of components. Its predictive performance was then evaluated on the independent test dataset using classification accuracy and a confusion matrix to examine the classification performance across the four cancer classes.
 
+### Partial Least Squares Discriminant Analysis (PLS-DA)
 
+Partial Least Squares Discriminant Analysis (PLS-DA) is a supervised dimension reduction technique to reduce the number of gene-expression variables while considering the class information.Unlike PCA, PLS-DA constructs components that capture the relationship between the predictor variables and the class labels.
+
+Let $\textbf{X}$ represent the gene-expression predictor matrix and $Y$ represent the response variable containing the cancer classes. PLS-DA constructs a set of latent components from the predictor variables as linear combinations of the original variables:
+$$ T = XW$$
+where $W$ represents the weight matrix and $T$ represents the matrix of PLS component scores. These components are constructed to capture the relationship between the gene-expression variables and the class information.
+
+In this analysis, PLS-DA was first applied to obtain the component scores, which were then used as predictors in a multinomial logistic regression model. The multinomial logistic regression model was used to classify the observations into the four cancer classes.
+
+The probability of an observation belonging to class $k$ was modelled as:
+
+$$  P(Y_i = k|T_i) = \frac{\exp\left( \beta_{k0} + \beta_k^TT_i \right)}{\sum_{j=1}^{K}{\exp\left( \beta_{j0} + \beta_j^TT_i \right)}},
+$$ 
+where $K$ represents the number of cancer classes, $T_i$ represents the selected PLS component scores, and $\beta_{k0}$ and $\beta_{k}$ are the regression coefficients for class $k$.
+
+To determine the optimal number of PLS components, repeated 5-fold cross-validation with 5 repeats was performed. The number of components was varied from 1 to 20, and the classification accuracy was calculated for each choice. Within each fold, zero-variance predictors were removed and the predictor variables were standardized using the training portion of that fold. The same centering and scaling values were then applied to the corresponding validation data to avoid information leakage.
+
+The independent test performance was assessed and a onfusion matrix was used to examine the classification results across the four cancer classes.
 
 # Marginal Screening
 
