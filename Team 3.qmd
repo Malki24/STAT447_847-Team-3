@@ -1,30 +1,38 @@
 ---
-title: "Team 3"
+title: "STAT 447/847 - Staistical Machine Learning for Data Science Course Project - Team 3"
+Author: Wes, Prabavi, Malki
 format: pdf
 editor: visual
 ---
 
 # Introduction:
 
-Under microscopic examination, biopsy samples from four tumor classes, Ewing sarcoma, rhabdomyosarcoma, neuroblastoma, and Burkitt lymphoma, can appear indistinguishable. Because treatment options vary by tumor type, an accurate diagnosis helps guide timely treatment decisions. Measuring the abundance of RNA from individual genes provides a gene expression profile that can help identify the tumor type. Predicting tumor type from these profiles presents a statistical challenge. In the Khan data set (Khan et al., 2001), each sample has $p = 2{,}308$ gene expression measurements, while there are only $n = 63$ training samples. When $p \gg n$, a model can fit patterns that arise by chance in the training data, making it harder to predict tumor type accurately in new samples.
+Under microscopic examination, biopsy samples from four tumour classes—Ewing sarcoma (ES), rhabdomyosarcoma (RMS), neuroblastoma (NB), and Burkitt lymphoma (BL)—can appear indistinguishable. However, treatment options vary depending on the tumour type, making accurate diagnosis essential for guiding timely treatment decisions. Measuring the abundance of RNA from individual genes provides gene expression profiles that can help identify the tumour type. Predicting tumour type from these profiles presents an important statistical challenge.
 
-The Khan data set contains 83 samples across the four tumor classes, with 63 used for training and 20 held out for testing. Since the number of predictor columns exceeds the number of training observations, the columns of the training design matrix $X$ are linearly dependent. Consequently, ordinary least squares has infinitely many coefficient vectors $\boldsymbol{\beta}$ that produce the same fitted values on the training data. These coefficient vectors can produce different predictions for a new sample. This motivates our central question: which modelling strategies accurately predict tumor classes in unseen samples? For the four possible tumor classes, class one is represented by Burkitt lymphoma (BL), class two by Ewing sarcome (ES), class three by neuroblastoma (NB), and class four by rhabdomyosarcoma, (RMS).
+In the Khan data set (Khan et al., 2001), each sample contains $p = 2{,}308$ gene expression measurements, while there are only $n = 63$ training observations. When the number of predictors greatly exceeds the number of observations ($p \gg n$), models can capture patterns that arise by chance in the training data, potentially resulting in poor predictive performance on new observations.
 
-**Table 1. Number of observations and their percetanges for each tumor class**
-| Class | Number of observations | Percentage |
-|:-----:|-----------------------:|-----------:|
-|   1   |                      8 |     12.70% |
-|   2   |                     23 |     36.51% |
-|   3   |                     12 |     19.05% |
-|   4   |                     20 |     31.75% |
+The Khan data set consists of 83 observations across four tumour classes, with 63 observations used for training and the remaining 20 held out for testing. Since the number of predictors exceeds the number of training observations, the columns of the training design matrix $X$ are linearly dependent. Consequently, ordinary least squares (OLS) has infinitely many coefficient vectors, $\boldsymbol{\beta}$, that produce the same fitted values on the training data. However, these coefficient vectors may lead to different predictions for new observations. This motivates our central research question: **Which modelling strategies can accurately predict tumour classes for previously unseen observations?**
 
-The Khan data set contains 83 observations, with 63 in the training set and 20 in the test set. Each observation has 2,308 gene-expression measurements as predictors and belongs to one of four tumor classes. With far more predictors than training observations ($p \gg n$), a model can fit the training data closely and still perform poorly on new observations. The training classes are also unevenly represented. Class 2 is the most common, with 23 observations (36.51%), while Class 1 is the least common, with 8 observations (12.70%). This makes it useful to examine performance by class alongside overall accuracy.
+For the classification analysis, the four tumour classes are coded as follows: Class 1 represents Burkitt lymphoma (BL), Class 2 represents Ewing sarcoma (ES), Class 3 represents neuroblastoma (NB), and Class 4 represents rhabdomyosarcoma (RMS).
 
-We compared four strategies: penalization, marginal screening, dimension reduction, and methods that can be applied directly to high-dimensional data, including random forests and support vector machines. Elastic net performed best among the standalone models in cross-validation and tied with random forest for the highest test accuracy.
+**Table 1. Number and percentage of observations in each tumour class**
+
+|   Class   | Tumour type            | Number of observations | Percentage |
+|:---------:|:-----------------------|-----------------------:|-----------:|
+|     1     | Burkitt lymphoma (BL)  |                      8 |     12.70% |
+|     2     | Ewing sarcoma (ES)     |                     23 |     36.51% |
+|     3     | Neuroblastoma (NB)     |                     12 |     19.05% |
+|     4     | Rhabdomyosarcoma (RMS) |                     20 |     31.75% |
+| **Total** |                        |                 **63** |   **100%** |
+
+The training data contain 63 observations and 2,308 gene expression predictors, with each observation belonging to one of the four tumour classes. As the number of predictors is substantially larger than the number of training observations ($p \gg n$), a model may fit the training data closely while still performing poorly on new observations. Furthermore, the training classes are unevenly represented. Class 2 is the most common, with 23 observations (36.51%), whereas Class 1 is the least common, with 8 observations (12.70%). Therefore, it is important to examine class-specific performance in addition to overall classification accuracy.
+
+To address the high-dimensional classification problem, four main strategies were compared: penalization, marginal screening, dimension reduction, and methods that can be applied directly to high-dimensional data, including support vector machines (SVM) and random forests (RF). Among the standalone models, elastic net achieved the best cross-validation performance and tied with random forest for the highest test accuracy.
+
 
 # Data and Simulation Design:
 
-# Real Data 
+## Real Data 
 
 In the Khan predictor matrix, each row represents one tumor sample, and each of the columns represents a single gene expression. The $x_{\text{ij}}$ entry is the expression measurement for the $j^{\text{th}}$ gene in the $i^{\text{th}}$ sample, and the response, $y_{\text{i}}$, represents the tumor class for each sample. There are 83 samples in the object, supplied as 63 training and 20 test observations, with 2,308 predictors and four tumor classes.
 
@@ -35,7 +43,7 @@ In the Khan predictor matrix, each row represents one tumor sample, and each of 
 As shown in Figure 1, the Khan dataset exhibits class imbalance, with Class 2 accounting for the largest proportion of observations (36.51%), while Class 1 represents the smallest proportion (12.7%). Figure 2 illustrates the distribution of gene expression across the four classes. Class 4 exhibits comparatively high variability, whereas Class 3 has the highest median gene expression and the lowest variability.
 
 
-# Simulated Data
+## Simulated Data
 
 The 83 original observations were randomly divided into two disjoint groups: a training pool containing 60 observations and a test pool containing the remaining 23 observations. For the simulated training dataset, all 60 observations were sampled without replacement from the training pool. For the simulated test dataset, 1,000 observations were sampled with replacement from the test pool because the test pool contained only 23 original observations.
 
