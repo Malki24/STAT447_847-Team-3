@@ -730,7 +730,109 @@ A small cost parameter imposes stronger regularization by allowing some classifi
 
 Together with the perfect cross-validation accuracy and zero cross-validation standard deviation, these results suggest that the Random Forest model was highly effective and consistent in distinguishing the four tumour classes in the original dataset. 
 
-# STAT 847: Extension
+# STAT 847: Extension - Stability selection
+
+#### Stability selection - Results and discussion
+
+#### Selection of stable genes
+
+| Measure                       | Result |
+|-------------------------------|--------|
+| Total number of genes         | 2308   |
+| Number of subsamples          | 40     |
+| Subsample proportion          | 75%    |
+| Selection frequency threshold | 0.80   |
+| Minimum number of selections  | 32     |
+| Number of stable genes        | 30     |
+
+: Table 1: Summary of stability selection results
+
+The stability selection procedure was applied to the 2,308 genes using 40 random subsamples, with 75% of the observations from each class selected in each subsample. The selection frequency of each gene was calculated based on the number of subsamples in which it was selected. A threshold of 0.80 was used to identify stable genes.
+
++-----------------------------------------------------------+-----------------------------------------+
+|                                                           |                                         |
++===========================================================+=========================================+
+| ![](images/gene_frequency_distribution.png){width="2880"} | ![](images/top_30_gene_frequencies.png) |
+|                                                           |                                         |
+| Figure 1:                                                 | Figure 2:                               |
++-----------------------------------------------------------+-----------------------------------------+
+
+Figure 1 shows the distribution of gene selection frequencies. Most genes had selection frequencies close to zero, indicating that they were rarely selected across the subsamples. In contrast, only a small number of genes had relatively high selection frequencies. This suggests that the Elastic Net selected a limited group of genes consistently across different subsamples.
+
+Figure 2 presents the selection frequencies of the 30 most frequently selected genes. All 30 genes reached the selection threshold of 0.80. Several genes were selected in all 40 subsamples, corresponding to a selection frequency of 1.00. The remaining genes also showed relatively high selection frequencies. These results indicate that the selected genes were consistently identified across the subsamples and were less affected by changes in the training observations.
+
+#### Repeated Cross-Validation Performance
+
++-----------------------------------+----------------+--------------------+
+| Method                            | Mean accuracy  | Standard deviation |
++===================================+================+====================+
+| Standard Elastic Net              | 1              | 0                  |
++-----------------------------------+----------------+--------------------+
+| Stability selection + Elastic Net | 0.9957         | 0.9957             |
++-----------------------------------+----------------+--------------------+
+
+: Table 2: Repeated cross-validation performance of the two methods
+
+The standard Elastic Net model achieved a mean accuracy of 1 (SD = 0), whereas the stability selection followed by Elastic Net achieved a mean accuracy of 0.9957 (SD = 0.9957).
+
++-------------------------------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------+
+|                                                                                           |                                                                                                                                                         |
++===========================================================================================+=========================================================================================================================================================+
+| ![](images/repeated_cv_accuracy.png)                                                      | ![](images/accuracy_difference.png)                                                                                                                     |
+|                                                                                           |                                                                                                                                                         |
+| Figure 3: Classification accuracy across the 10 repetitions of repeated cross-validation. | Figure 4: Difference in classification accuracy between stability selection followed by Elastic Net and standard Elastic Net across the 10 repetitions. |
++-------------------------------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------+
+
+The classification performance of the standard Elastic Net and the stability selection approach was compared using repeated 5-fold cross-validation with 10 repetitions. Figure 3 presents the mean classification accuracy across the 10 repetitions for both approaches.
+
+The standard Elastic Net achieved an accuracy of 1.00 in all 10 repetitions. The stability selection approach also achieved an accuracy of 1.00 in most repetitions. However, slightly lower accuracies were observed in repetitions 3, 5, and 10. Overall, both approaches showed high classification accuracy, indicating that the stability selection approach maintained comparable predictive performance while using a reduced set of genes.
+
+Figure 4 presents the difference in accuracy between the stability selection approach and the standard Elastic Net across the 10 repetitions. The accuracy difference was calculated by subtracting the Elastic Net accuracy from the stability selection accuracy. The results show that the difference was zero in seven repetitions and negative in the remaining three repetitions. This indicates that the stability selection approach performed equally well or slightly worse than the standard Elastic Net. Therefore, the use of stability selection did not improve classification accuracy in this analysis. However, it provides a way to reduce the number of genes while maintaining a comparable level of predictive performance.
+
+#### Stability of Gene Selection
+
+The consistency of gene selection was further examined using the Jaccard similarity coefficient. It measures the similarity between two selected gene sets based on the proportion of genes they have in common. The average Jaccard similarity across the cross-validation folds was **0.5583**. This indicates a moderate level of similarity among the selected gene sets across the subsamples within each fold. Therefore, although some genes were consistently selected, there was also variation in gene selection across the subsamples.
+
+#### Performance on the test dataset
+
+The final models were fitted using the complete training dataset and evaluated using the original test dataset. The classification accuracies of the two methods are presented in Table 3.
+
+| Method                            | Test accuracy |
+|-----------------------------------|---------------|
+| Standard Elastic Net              | 1             |
+| Stability selection + Elastic Net | 1             |
+
+: Table 3. Classification accuracy on the original test dataset
+
+Both the standard Elastic Net model and the stability selection followed by Elastic Net achieved a test accuracy of 1.
+
+The confusion matrices were also examined to compare the classification performance across the four tumour classes. Figure 5 and Figure 6 present the confusion matrices for each methods. The diagonal entries represent correctly classified observations, while the off-diagonal entries represent misclassifications. Based on the confusion matrix, both models achieved a test accuracy of 1, indicating that 100% of the observations in the independent test dataset were correctly classified.
+
++-----------------------------------------------------+------------------------------------------------------------------+
+|                                                     |                                                                  |
++=====================================================+==================================================================+
+| ![](images/elastic_net_confusion_heatmap.png)       | ![](images/stability_confusion_heatmap.png)                      |
+|                                                     |                                                                  |
+| Figure 5: Confusion matrix for Standard Elastic Net | Figure 6: Confusion matrix for Stability selection + Elastic Net |
++-----------------------------------------------------+------------------------------------------------------------------+
+
+#### Threshold Sensitivity Analysis
+
+A threshold sensitivity analysis was conducted to examine how the selection frequency threshold affected the number of selected genes and the classification accuracy. Four thresholds were considered: 0.60, 0.70, 0.80, and 0.90.
+
+| Selection frequency threshold | Number of selected genes | Test accuracy |
+|-------------------------------|--------------------------|---------------|
+| 0.60                          | 39                       | 1             |
+| 0.70                          | 36                       | 1             |
+| 0.80                          | 31                       | 1             |
+| 0.90                          | 24                       | 1             |
+
+: Table 5. Results of the threshold sensitivity analysis
+
+Table 5 shows the test accuracy obtained using the different selection frequency thresholds. As the threshold increases, the selection procedure becomes more restrictive, retaining only genes that are selected more frequently across the sub-samples. This may reduce the number of selected genes, although the effect on classification accuracy depends on the predictive information retained by the selected genes.
+
+Overall, stability selection provides an additional way to assess the consistency of gene selection rather than relying only on the coefficients obtained from a single Elastic Net model. The comparison with standard Elastic Net helps to examine whether selecting more consistently identified genes can maintain or improve classification performance while reducing the number of predictors.
+
 
 
 
