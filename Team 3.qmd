@@ -243,6 +243,88 @@ Because $\lambda(1-\alpha)>0$, this expression is strictly positive if any $\mat
 
 A minimum exists by the same argument as for ridge. The quadratic penalty bounds the gene coefficients on every bounded sublevel of $Q$. With all four classes represented, the loss and the sum-to-zero constraint also bound the intercepts. Therefore the elastic net fit is unique for a fixed $\lambda>0$ and $\alpha=0.5$, even though $p>n$.
 
+### Penalization Methods - Methodology
+
+#### 1. Multinomial Penalized Regression
+
+The Khan dataset contains four tumour classes, and therefore, a multinomial regression model was used to perform classification. Let $Y_i$ denote the class label of observation $i$, where $Y_i ∈ \{1,2,3,4\}$, and let $\textbf{x}_i = (x_{i1},...,x_{ip})^T$ represent its gene-expression measurements, with $p = 2308$.
+
+For each class $k$, the linear predictor is defined as,
+
+$$\eta_{ik} = \beta_{k0} + \textbf{x}_i^T \mathbf{\beta}_k,   $$
+
+where $\beta_{k0}$ is the class-specific intercept and $\mathbf{\beta}_k$ is the corresponding vector of regression coefficients.
+
+The probability that observation $i$ belongs to class $k$ is obtained using the softmax function:
+
+$$P(Y_i = k | \textbf{x}_i) = \frac{\exp(\eta_{ik})}{\sum_{l=1}^{4}{\exp(\eta_{il})}}$$
+
+The predicted class is then determined by selecting the class with the highest estimated probability:
+
+$$ \hat{Y_i} = \underset{k∈\{1,2,3,4\}}{\arg\min}P(Y_i = k | \textbf{x}_i)$$ To estimate the model coefficients, the multinomial negative log-likelihood is combined with the corresponding penalty term. The general penalized objective function is:
+
+$$Q(\beta_0,B) = -\frac{1}{n}{\sum_{i=1}^{n}{P(Y_i = y_i | \textbf{x}_i)}} + \lambda\left[
+\frac{1-\alpha}{2}\sum_{k=1}^{4}{||\beta_k||_2^2} + \alpha\sum_{k=1}^{4}{||\beta_k||_1} \right],$$
+
+where $n$ is the number of training observations, $B$ contains the class-specific regression coefficients, $\lambda$ controls the overall strength of regularization, and $\alpha$ determines the relative contributions of the Ridge and Lasso penalties. The intercepts are not penalized.
+
+The values of $\alpha$ were fixed at 0, 1, and 0.5 to obtain Ridge, Lasso, and Elastic Net regression, respectively. The regularization parameter $\lambda$ was then tuned separately for each method.
+
+#### 2. Selection of the Regularization Parameter
+
+The choice of the regularization parameter determines the degree of coefficient shrinkage. A small value of $\lambda$ imposes a weaker penalty, whereas a larger value imposes stronger regularization.
+
+To investigate the effect of regularization, a common grid of 100 $\lambda$ values was considered between $10^{-4}$ and $10^{-4}$, to be equally spaced on the logarithmic scale.
+
+For each penalization method, the classification performance was evaluated over the entire lambda grid. The optimal value was determined based on the highest mean cross-validation accuracy.
+
+#### 3. Repeated Stratified 5-Fold Cross-Validation
+
+To evaluate the predictive performance of the three penalization methods and select the optimal regularization parameter, repeated stratified 5-fold cross-validation was performed using the training dataset.
+
+The procedure was repeated 10 times, with a different random partition of the observations generated in each repetition. Stratification was used to maintain the proportions of the four tumour classes across the five folds.
+
+In each repetition, the training dataset was divided into five approximately equal-sized folds. Four folds were used to fit the model, while the remaining fold was used for validation. This process was repeated until each fold had been used once as the validation set.
+
+For each training-validation split, the three penalization methods were fitted using the candidate lambda values. The fitted models were then used to predict the class labels of the corresponding validation observations.
+
+The classification accuracy for a validation fold was calculated as:
+
+$$\textrm{Accuracy}(A_{r,m,\lambda}) = \frac{\textrm{Number of correctly classified observations}}{\textrm{Number of observations in the validation fold}}$$
+where r denotes the repetiotion, m denotes the fold.
+
+After completing the five folds within each repetition, the validation results were combined to calculate the overall classification accuracy:
+
+$$ 
+\bar A_{m,\lambda} = \frac{1}{R}\sum_{r=1}^{R}{A_{r,m,\lambda}}$$
+where $R=10$ represents the number of repetitions.
+
+The standard deviation of the accuracies across the repetitions was also calculated as:
+
+$$\textrm{SD}_{m,\lambda} = \sqrt{\frac{1}{R-1}\sum_{r=1}^{R}{\left(A_{m,\lambda}-\bar A_{m,\lambda}\right)^2}} $$
+.
+
+These measures were used to examine both the average classification performance and the variability across different data partitions.
+
+#### 4. Selection of the Optimal Model
+
+For each penalization method, the optimal regularization parameter was selected by identifying the lambda value that achieved the highest mean cross-validation accuracy.
+
+After selecting the optimal lambda separately for each method, the three methods were compared using their corresponding mean cross-validation accuracies. The best-performing method was determined as:
+
+$$\hat m = \underset{m∈\{\textrm{Ridge,Lasso,Elastic Net}\}}{\arg\max} \bar A_{m,\hat \lambda_m}$$
+This approach allowed each penalization method to be compared at its own optimal regularization parameter rather than averaging its performance across all candidate lambda values.
+
+The selected method and its corresponding optimal lambda were then used to fit the final multinomial regression model using all 63 training observations.
+
+#### Independent Test Evaluation
+
+Finally, the predictive performance of the selected model was evaluated using the independent test dataset containing 20 observations. This dataset was not involved in the cross-validation or model selection procedures.
+
+The fitted model was used to estimate the class probabilities for each test observation, and the predicted class was assigned according to the highest estimated probability.
+
+In addition, a confusion matrix was constructed to examine the classification performance across the four tumour classes.
+
 ### Results
 
 Elastic net averaged a 99.37% accuracy rating in the nested CV approach with a standard deviation of 0.82 percentage points across ten repeats. Compare to lasso and ridge, which scored 97.30% and 97.78% mean accuracy and 1.69 and 1.11 percentage points respectively.
