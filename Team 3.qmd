@@ -557,6 +557,34 @@ To avoid training the meta-learner using predictions from base models fitted on 
 
 After generating the OOF predictions, the two meta-learners were fitted using the OOF predictions and the original training class labels. Finally, the four base learners were refitted using the complete original training dataset.
 
+### Extension: Stability selection - Methodology
+
+Stability selection is a variable selection technique used to identify predictors that are consistently selected across different subsamples of the training data. In high-dimensional datasets, the selected variables may change considerably when the data are slightly modified. Therefore, stability selection can help identify more reliable predictors by considering how frequently each variable is selected across multiple subsamples.
+
+In this analysis, stability selection was performed using Elastic Net as the underlying variable selection method with $\alpha=0.5$.The regularization parameter, $\lambda$, was selected using cross-validation on the training dataset.
+
+Stability selection was then performed using 40 random subsamples, with 75% of the observations from each class selected in every subsample. For each subsample, an Elastic Net model was fitted using the selected observations, and the genes with non-zero estimated coefficients were recorded. For the multinomial model, a gene was considered selected if it had a non-zero coefficient for at least one of the four classes.
+
+The selection frequency $\widehat{\pi}_j$ of gene $j$ was calculated as
+
+$$
+
+\widehat{\pi}_j = \frac{1}{B}
+\sum_{b=1}^{B}
+I\left(\widehat{\beta}_{jb}\neq 0\right),
+
+$$
+where $B=40$ is the number of subsamples, $\widehat{\beta}_{jb}$ represents the estimated coefficient of gene $j$ in subsample $b$, and $I(\cdot)$ is an indicator function. A gene was retained if $\widehat{\pi}_j \geq 0.80.$
+
+Therefore, a gene had to be selected in at least 32 of the 40 subsamples to be included in the final set of stable genes. If no gene satisfied this threshold, the gene with the highest selection frequency was retained.
+
+The stability selection procedure was incorporated into repeated 5-fold cross-validation with 10 repetitions. In each fold, the standard Elastic Net model was fitted using all genes. Separately, stability selection was performed using only the training portion of that fold, and another Elastic Net model was fitted using the retained genes. Both models were evaluated using the corresponding validation fold.
+
+The mean accuracy was first calculated across the five folds within each repetition. The overall mean and standard deviation were then calculated across the 10 repetitions.
+
+Finally, stability selection was repeated using the complete training dataset to identify the final set of stable genes. The resulting Elastic Net model and the standard Elastic Net model were evaluated using the original test dataset. A threshold sensitivity analysis was also conducted using selection frequency thresholds of 0.60, 0.70, 0.80, and 0.90.
+
+
 # Results and Discussion
 
 ###Naive Approach Failure
