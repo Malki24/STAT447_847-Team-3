@@ -25,7 +25,13 @@ We compared four strategies: penalization, marginal screening, dimension reducti
 
 # Data and Simulation Design:
 
+# Real data 
+
 In the Khan predictor matrix, each row represents one tumor sample, and each of the columns represents a single gene expression. The $x_{\text{ij}}$ entry is the expression measurement for the $j^{\text{th}}$ gene in the $i^{\text{th}}$ sample, and the response, $y_{\text{i}}$, represents the tumor class for each sample. There are 83 samples in the object, supplied as 63 training and 20 test observations, with 2,308 predictors and four tumor classes.
+
+\### EDA plots, bar graph, boxplot
+
+# Simulated data
 
 We simulated $n_{\text{train}} = 60$ training observations and an independent test set of $n_{\text{test}} = 1{,}000$ observations, each with $p = 2{,}000$ predictors. The data contained $K = 4$ balanced classes, with 15 training observations and 250 test observations per class. We shuffled the class labels separately in each set.
 
