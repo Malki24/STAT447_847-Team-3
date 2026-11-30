@@ -25,13 +25,13 @@ We compared four strategies: penalization, marginal screening, dimension reducti
 
 # Data and Simulation Design:
 
-# Real data 
+# Real Data 
 
 In the Khan predictor matrix, each row represents one tumor sample, and each of the columns represents a single gene expression. The $x_{\text{ij}}$ entry is the expression measurement for the $j^{\text{th}}$ gene in the $i^{\text{th}}$ sample, and the response, $y_{\text{i}}$, represents the tumor class for each sample. There are 83 samples in the object, supplied as 63 training and 20 test observations, with 2,308 predictors and four tumor classes.
 
 \### EDA plots, bar graph, boxplot
 
-# Simulated data
+# Simulated Data
 
 We simulated $n_{\text{train}} = 60$ training observations and an independent test set of $n_{\text{test}} = 1{,}000$ observations, each with $p = 2{,}000$ predictors. The data contained $K = 4$ balanced classes, with 15 training observations and 250 test observations per class. We shuffled the class labels separately in each set.
 
@@ -65,7 +65,7 @@ $$X(\widehat{\boldsymbol{\beta}}+\mathbf{v})
 Thus infinitely many coefficient vectors produce the same fitted values on the training data. For a new predictor vector $\mathbf{x}_{\mathrm{new}}$, their predictions differ whenever $\mathbf{x}_{\mathrm{new}}^\top\mathbf{v}
 \ne 0$.
 
-### Finding one solution with QR decomposition
+### Finding One Solution with QR Decomposition
 
 Since $X^\top X$ is singular, the inverse formula $(X^\top X)^{-1}X^\top\mathbf{y}$ does not exist. If $X$ has full row rank, a column-pivoted QR decomposition gives:
 
@@ -81,7 +81,7 @@ $$\boldsymbol{\beta}_1=R_1^{-1}Q^\top\mathbf{y}$$
 
 (Hastie et al., 2008, p. 55)
 
-### Applying OLS to the Khan data
+### Applying OLS to the Khan Data-Set
 
 For the four-class response, each class $k$ has a training indicator vector $\mathbf{y}_k$ with entries equal to 1 for observations in that class and 0 otherwise. We fit one least-squares coefficient vector $\widehat{\boldsymbol{\beta}}_k$ per class. For a new observation $\mathbf{x}$, we compute the class scores and predict the class with the highest score,
 
