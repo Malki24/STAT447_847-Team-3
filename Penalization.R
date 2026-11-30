@@ -14,6 +14,8 @@ folds <- 5
 
 alphas <- c(Ridge = 0, Lasso = 1, ElasticNet = 0.5)
 
+set.seed(123)
+
 # Common lambda grid for all three methods
 lambda_grid <- 10^seq(4, -4, length.out = 100)
 
@@ -129,64 +131,35 @@ best_lambda_by_method <- result_summary_lambda |>
 
 print(best_lambda_by_method)
 
-# Display repeated CV results
-
-# Accuracy per method
-p1 <- ggplot(penalization_repcv_results,
-       aes(x = Method, y = Accuracy, fill = Method)) +
-  geom_violin(trim = FALSE) +
-  geom_boxplot(width = 0.15, fill = "white") +
-  labs(
-    title = "Distribution of Repeated CV Accuracy",
-    x = "Penalization Method",
-    y = "Classification Accuracy"
-  ) +
-  theme_minimal()
-
-
 selected_lambda_results <- repeat_summary_lambda |>
   inner_join(
     best_lambda_by_method |> select(Method, lambda),
     by = c("Method", "lambda")
   )
 
-p2 <- ggplot(selected_lambda_results,
-       aes(x = Method, y = Accuracy, fill = Method)) +
-  geom_violin(trim = FALSE) +
-  geom_boxplot(width = 0.15, fill = "white") +
-  labs(
-    title = "Repeated CV Accuracy at Selected Lambda",
-    x = "Penalization Method",
-    y = "Classification Accuracy"
-  ) +
-  theme_minimal()
+# Compare methods using their selected lambda values
 
-# Lambda tuning
-p3 <- ggplot(
-  result_summary_lambda,
-  aes(x = lambda, y = Mean_Accuracy, color = Method)
-) +
-  geom_line(linewidth = 0.8) +
-  geom_point(size = 1) +
-  scale_x_log10() +
-  labs(
-    title = "Repeated CV Accuracy Across Lambda Values",
-    x = "Lambda (log scale)",
-    y = "Mean CV Accuracy",
-    color = "Method"
-  ) +
-  theme_minimal()
+selected_method_summary <- selected_lambda_results |>
+  group_by(Method) |>
+  summarise(
+    Mean_CV_Accuracy = mean(Accuracy),
+    SD_CV_Accuracy = sd(Accuracy),
+    .groups = "drop"
+  )
+
+print(selected_method_summary)
+
 
 # Select best alpha(method) and lambda
 
-# best alpha
-best_method <- result_summary$Method[
-  which.max(result_summary$Mean_Accuracy)
+# Best method based on mean CV accuracy at selected lambda
+best_method <- selected_method_summary$Method[
+  which.max(selected_method_summary$Mean_CV_Accuracy)
 ]
 
 best_alpha <- unname(alphas[best_method])
 
-# best lambda
+# Best lambda
 best_lambda <- best_lambda_by_method |>
   filter(Method == best_method) |>
   pull(lambda)
@@ -244,6 +217,47 @@ print(test_confusion)
 
 # Convert confusion matrix to a data frame
 confusion_data <- as.data.frame(test_confusion)
+
+# Display repeated CV results
+
+# Accuracy per method
+p1 <- ggplot(penalization_repcv_results,
+             aes(x = Method, y = Accuracy, fill = Method)) +
+  geom_violin(trim = FALSE) +
+  geom_boxplot(width = 0.15, fill = "white") +
+  labs(
+    title = "Distribution of Repeated CV Accuracy",
+    x = "Penalization Method",
+    y = "Classification Accuracy"
+  ) +
+  theme_minimal()
+
+p2 <- ggplot(selected_lambda_results,
+             aes(x = Method, y = Accuracy, fill = Method)) +
+  geom_violin(trim = FALSE) +
+  geom_boxplot(width = 0.15, fill = "white") +
+  labs(
+    title = "Repeated CV Accuracy at Selected Lambda",
+    x = "Penalization Method",
+    y = "Classification Accuracy"
+  ) +
+  theme_minimal()
+
+# Lambda tuning
+p3 <- ggplot(
+  result_summary_lambda,
+  aes(x = lambda, y = Mean_Accuracy, color = Method)
+) +
+  geom_line(linewidth = 0.8) +
+  geom_point(size = 1) +
+  scale_x_log10() +
+  labs(
+    title = "Repeated CV Accuracy Across Lambda Values",
+    x = "Lambda (log scale)",
+    y = "Mean CV Accuracy",
+    color = "Method"
+  ) +
+  theme_minimal()
 
 # Confusion matrix heatmap
 p4 <- ggplot(confusion_data,
@@ -309,6 +323,13 @@ write.csv(
 write.csv(
   best_lambda_by_method,
   file.path(table_dir, "Best_Lambda_By_Method.csv"),
+  row.names = FALSE
+)
+
+# Selected model
+write.csv(
+  selected_method_summary,
+  file.path(table_dir, "Selected_Method_CV_Summary.csv"),
   row.names = FALSE
 )
 
