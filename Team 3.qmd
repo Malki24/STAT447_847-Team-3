@@ -648,6 +648,22 @@ The model achieved a test accuracy of 0.8, indicating that 80% of the observatio
 
 Overall, PCA provided a way to reduce the number of predictor variables before applying multinomial logistic regression. These results demonstrate the classification performance of the PCA-based approach for the Khan dataset.
 
+### PLS-DA 
+
+#### Selection of PLS Components
+
+![Figure 1: Mean cross-validation accuracy vs number of PLS components](images/CV_Component_Accuracy.png)
+
+Figure 1 shows the mean cross-validation accuracy obtained for different numbers of PLS components, together with the corresponding standard errors. According to the results, the highest mean cross-validation accuracy was achieved using 12 PLS components, with a mean accuracy of 0.9363. Hence, 12 PLS components were selected for the final multinomial logistic regression model.
+
+#### Independent Test Performance
+
+![Figure 2: Independent test confusion matrix](images/Test_Confusion_Heatmap.png)
+
+Figure 2 presents the confusion matrix obtained from the independent test dataset. The diagonal entries represent correctly classified observations, whereas the off-diagonal entries represent misclassifications. Based on the confusion matrix,the model achieved a test accuracy of 0.95, indicating that 95% of the observations in the independent test dataset were correctly classified.
+
+Overall, the PLS-DA approach reduced the dimensionality of the gene-expression dataset by constructing components that consider the relationship between the predictor variables and the cancer classes.These results demonstrate the classification performance of the PCA-based approach for the Khan dataset.
+
 ## Support vector machine
 
 ### Wide data Methods 
