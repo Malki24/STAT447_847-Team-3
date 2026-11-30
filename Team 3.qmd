@@ -703,7 +703,7 @@ Together with the perfect cross-validation accuracy and zero cross-validation st
 
 # References: (informally)
 
-(Khan et al., 2001) - The original study on methods for $p \gg n$
+(Khan et al., 2001) - Classification and diagnostic prediction of cancers using gene expression profiling and artificial neural networks
 
 (Lay et al., 2016) - Linear Algebra an its Applications
 
