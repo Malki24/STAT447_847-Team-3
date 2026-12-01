@@ -1,0 +1,172 @@
+---
+title: "STAT447_847 Team 3"
+author: "Malki Gunawardhana Mudalige"
+format: pdf
+editor: visual
+---
+
+The Khan data set is a gene-expression classification data set from the ISLR2 package. It contains 63 training observations, 20 test observations, 2308 gene-expression predictors and 4 cancer/tumor classes. Since p = 2308 \>\> n = 63, this is an excellent real time example for high dimensional setting.
+
+## **Simulation analysis**
+
+We choose n=60, because the Khan data set has 63 training observations. The purpose is to create a simulation with a similarly small sample size.
+
+We choose p=2000, because Khan contains 2308 gene-expression predictors. In Khan data set, there are approximately 36 predictors for every observation (p/n = 2308/63 = 36.63). So for our simulation, we use 2000 predictors to get a similar ratio to Khan (p/n = 2000/60 = 33.33).
+
+We choose K=4, because the Khan data set contains four tumor classes. Four outcome classes were selected to match the classification structure of the Khan data set.
+
+We choose s (# of predictors with non zero true coefficients)=8. Sparsity refers to the assumption that only a small subset of the available predictors has nonzero coefficients and contributes to explaining the response, while the majority of predictors have zero coefficients and are irrelevant. When s=8, there are 8 relevant predictors and 1992 irrelevant predictors. So sparsity is (8/2000 = 0.4%). Generally as s increase, the model becomes less sparse and variable selection can become more challenging. In here we choose s=8, because it creates a highly sparse model and it is easy to distribute two relevant predictors to each of the four classes.
+
+We create 1000 test data, because if we used only 20 test observations like in Khan, classification accuracy would change by 5% whenever one observation was classified differently. With 1,000 observations, each observation represents only 0.1 percentage points. Therefore, the larger test sample provides a more stable assessment of predictive performance.
+
+The true coefficient vector is {2.0, -1.5, 1.2, -2.0, 0.8, 1.5, -1.2, 0.7,0..... 0}. The positive and negative coefficients allow predictors to influence the response in different directions. A positive coefficient increases the corresponding class score when thepredictor increases. A negative coefficient decreases the corresponding class score. A zero coefficient means that the predictor has no direct effect on that class score. Also, we choose an error standard deviation of σ=0.5.
+
+Among 2000 predictors, we selected these eight: G5, G20, ........ etc. The remaining 1992 predictors are noise variables.
+
+We choose true effects like -2, 3, .. etc because to create meaningful signals. If all coefficients are extremely small (0.001), it becomes difficult to distinguish informative variables from noise. If the coefficients are reasonably large, the model has a better opportunity to identifythe true predictors. We want to examine whether a model can identify both: Positive effects: increasing predictor values increase the response or class score, Negative effects: increasing predictor values decrease the response or class score. The purpose of specifying the true coefficients beforehand is to establish a known ground truth. This allows us to evaluate whether methods such as LASSO can correctly identify relevant predictors and avoid selecting irrelevant variables.
+
+## Why naive approach fails?
+
+Consider the ordinary linear regression model:
+
+$$Y = X𝛽 + 𝜖$$
+
+where:
+
+Y: nx1 vector of observations
+
+X: nxp matrix of predictors
+
+beta: px1 vector of coefficients
+
+epsilon : error term
+
+The ordinary least square (OLS) estimator is:
+
+$$𝛽_{OLS} = (X'X)^{-1}X'Y$$
+
+For this estimator to exist, X'X must be invertible. However, when p\>n,
+
+dimensions of X are nxp, dimensions of X'X are pxp and rank of X'X cannot exceed n. Since n\<p, the rank of X'X is 2308x2308 and it is singular. And we cannot calculate its ordinary inverse.
+
+Even though a perfect training fit may be possible, the model cannot uniquely determine which coefficients are responsible for that fit.
+
+#### **Demonstrate perfect training fit**
+
+For this example, we use the Moore-Penrose generalized inverse to calculate oneOLS solution. This is important because the standard **`lm()`** function may drop aliased coefficientswhen the design matrix is rank-deficient. The generalized inverse allows us to explicitlycalculate a minimum-norm solution.
+
+The training MSE is:
+
+$$MSE_{train}=\frac{1}{n}𝛴(y_{i} - y_{i})^{2}$$The training R2 is:
+
+$$R2=1−\frac{∑(yi−y^i)2}{∑(yi−yˉ)2}$$
+
+When the design matrix has full row rank, the pseudoinverse solution can interpolatethe training observations.
+
+You should therefore observe approximately:
+
+- Training MSE = 0.
+
+- Training R2=1.
+
+Small numerical errors may produce values very close to, rather than exactly, zero and one.
+
+**Important:** Perfect training fit does not mean the model has learned the true relationship.
+
+This is one of the most important parts of your project.
+
+#### Coefficients are not identifiable
+
+When p\>n, there are generally infinitely many coefficient vectors that produce exactly the same training predictions.
+
+We can demonstrate this using the null space of the design matrix.
+
+A vector vv belongs to the null space when:
+
+Xv=0Xv=0
+
+Therefore:
+
+X(β^+cv)=Xβ^+cXv=Xβ\^X(β\^​+cv)=Xβ\^​+cXv=Xβ\^​
+
+for any scalar c.
+
+This means we can change the coefficients without changing the training predictions.
+
+In a high-dimensional setting where the number of predictors exceeds the number ofobservations, the OLS coefficient vector is not uniquely identifiable. Multiple coefficientvectors can produce identical training predictions. Consequently, a perfect training fitdoes not imply that the estimated coefficients represent the true underlying relationship.
+
+We investigated coefficient identifiability using the null space of the training designmatrix. According to the rank-nullity theorem, the dimension of the null space equals thenumber of columns of the design matrix minus its rank. Since the number of predictorsexceeded the number of observations, the null space had a positive dimension,indicating the existence of nonzero directions along which the coefficient vector couldbe modified without changing the training fitted values. We constructed alternativecoefficient solutions by adding a scaled null-space vector to the original OLS solution.Although these coefficient vectors differed, they produced identical training predictions.However, their predictions on the independent test dataset could differ, illustrating thatthe apparent perfect training fit does not uniquely determine a reliable predictive model.
+
+#### **Evaluate the model on the test data set**
+
+The test MSE measures prediction error on observations that were not used to estimatethe coefficients.
+
+Unlike training error, test error measures how well the model generalizes tonew observations.
+
+You may observe:
+
+- Nearly zero training MSE.
+
+- Much larger test MSE.
+
+- Potentially negative test R2.
+
+A negative test R2 means the model performs worse than predicting the test-set mean.
+
+A perfect training fit is mathematically possible when thedesign matrix has full row rank. However, poor test performance is not guaranteedsolely by p\>n. It depends on the data-generating process, noise, signal strength,and the particular solution selected by the pseudoinverse.
+
+#### **Compare training and test performance**
+
+- Training: Points should lie close to the diagonal line because the model interpolatesthe training data.
+
+- Test: Points may be widely scattered around the diagonal, indicating poorpredictive performance.
+
+#### **Compare predictions with a chance-level baseline**
+
+- If OLS has a larger test MSE than the baseline, it is performing worse than a simplemean prediction.
+
+- If OLS has a similar test MSE, it provides little predictive improvement.
+
+- If OLS has a smaller test MSE, it is better than the baseline, but this does notestablish that its selected variables are trustworthy.
+
+  I would actually keep both experiments because they demonstrate twocomplementary things.
+
+  1.  **Original simulation:** Eight genuinely relevant genes. This lets you investigatewhether LASSO and other regularization methods can recover the true variables.
+
+  2.  **No-signal simulation:** No relationship between predictors and classes. Thisdemonstrates that OLS can perfectly fit training data while having no genuinepredictive ability.
+
+  Your report can explain:
+
+  > In the no-signal simulation, all predictors were generated independently of the classlabels. Despite the absence of any genuine predictive relationship, the unpenalized OLSmodel achieved perfect or nearly perfect training interpolation because the numberof predictors exceeded the number of observations. However, its test classificationaccuracy remained approximately 25%, corresponding to random guessing amongfour equally represented classes. This demonstrates that perfect training fit doesnot imply predictive ability in high-dimensional settings.
+
+  **One final point:** Don't use the no-signal simulation to evaluate variable-selectionrecovery, because there are no true nonzero variables in that experiment. Use youroriginal simulation with eight relevant genes for that part. This will make your overallproject much more convincing.
+
+#### SVM class imbalance
+
+For an imbalanced classification problem, we should distinguish two baselines.
+
+**Baseline A: Random guessing according to training class proportions**
+
+If we randomly predict classes using the training proportions, expected accuracy is:
+
+∑k=14pkqkk=1∑4​pk​qk​
+
+where pkpk​ is the training proportion and qkqk​ is the test proportion.
+
+Using your results:
+
+Accuracy=(0.127)(0.15)+(0.365)(0.30)+(0.190)(0.30)+(0.317)(0.25)≈0.266Accuracy​=(0.127)(0.15)+(0.365)(0.30)+(0.190)(0.30)+(0.317)(0.25)≈0.266​
+
+[**26.6%**]{.underline} Expected accuracy for random predictions following the training class proportions.
+
+**Baseline B: Majority-class classifier**
+
+The largest training class is Class 2, with 36.51%.
+
+If we always predict Class 2, the expected test accuracy is:
+
+Accuracy=0.30=30%Accuracy=0.30=30%
+
+[**30%**]{.underline} Majority-class baseline on your test dataset.
+
+Therefore, your SVM cross-validation accuracy of 43.17% is above these reference levels,although remember that it is a cross-validation result, not the independent test accuracy.
