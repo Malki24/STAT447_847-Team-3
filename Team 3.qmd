@@ -974,4 +974,4 @@ All three members contributed equally to the project. Each member actively parti
 
 # Appendices
 
-The R code, project files, and supplementary materials are available in our GitHub repository: 
+The R code, project files, and supplementary materials are available in our GitHub repository: https://github.com/Malki24/STAT447_847-Team-3.git
