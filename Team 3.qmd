@@ -1007,17 +1007,34 @@ All three members contributed equally to the project. Each member actively parti
 ------------------------------------------------------------------------
 
 
-# References (informally)
+# References 
+Cortes, C., & Vapnik, V. (1995). Support-vector networks. Machine Learning, 20, 273–297. https://doi.org/10.1007/BF00994018
 
-(Khan et al., 2001) - Classification and diagnostic prediction of cancers using gene expression profiling and artificial neural networks
+Do, T.-N., et al. (2010). Classifying very-high-dimensional data with random forests of oblique decision trees. In Studies in computational intelligence (pp. 39–55). Springer. https://doi.org/10.1007/978-3-642-00580-0_3
 
-(Lay et al., 2016) - Linear Algebra an its Applications
+Hastie, T., Tibshirani, R., & Friedman, J. (2009). The elements of statistical learning: Data mining, inference, and prediction (2nd ed.). Springer. https://doi.org/10.1007/978-0-387-84858-7
 
-(Hastie et al., 2009) - Elements of Statistical learning
+Huang, T.-J., McKeague, I. W., & Qian, M. (2019). Marginal screening for high-dimensional predictors of survival outcomes. Statistica Sinica. https://doi.org/10.5705/ss.202017.0298
 
-(Roch, et al., 2025) - Mathematical methods in Data Science
+Jiang, L., et al. (2021). Utilizing stability criteria in choosing feature selection methods yields reproducible results in microbiome data. Biometrics, 78(3), 1155–1167. https://doi.org/10.1111/biom.13481
 
-(Ng, 2019) - Andrew Ng notes on machine learning (from Stanford CS229 class)
+Jolliffe, I. T., & Cadima, J. (2016). Principal component analysis: A review and recent developments. Philosophical Transactions of the Royal Society A: Mathematical, Physical and Engineering Sciences, 374(2065), Article 20150202. https://doi.org/10.1098/rsta.2015.0202
+
+Kemsley, E. K. (1996). Discriminant analysis of high-dimensional data: A comparison of principal components analysis and partial least squares data reduction methods. Chemometrics and Intelligent Laboratory Systems, 33(1), 47–61. https://doi.org/10.1016/0169-7439(95)00090-9
+
+Khan, J., et al. (2001). Classification and diagnostic prediction of cancers using gene expression profiling and artificial neural networks. Nature Medicine, 7(6), 673–679. https://doi.org/10.1038/89044
+
+Lay, D. C., Lay, S. R., & McDonald, J. (2016). Linear algebra and its applications. Pearson.
+
+Meinshausen, N., & Bühlmann, P. (2010). Stability selection. Journal of the Royal Statistical Society: Series B (Statistical Methodology), 72(4), 417–473.
+
+Roch, S. (2025). Mathematical methods in data science. Cambridge University Press. https://doi.org/10.1017/9781009509435
+
+Salem, N., & Hussein, S. (2019). Data dimensional reduction and principal components analysis. Procedia Computer Science, 163, 292–299. https://doi.org/10.1016/j.procs.2019.12.111
+
+Weese, M. L., Smucker, B. J., & Edwards, D. J. (2026). The use of cross-validation for the analysis of screening and response surface experiments. Quality Engineering, 1–18. https://doi.org/10.1080/08982112.2026.2709851
+
+Ye, Y. (2025). A comprehensive review of principal component analysis. Academic Journal of Science and Technology, 17(1), 224–227. https://doi.org/10.54097/5mmrkr11
 
 # Appendices
 
