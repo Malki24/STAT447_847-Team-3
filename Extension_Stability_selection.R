@@ -1,3 +1,9 @@
+# AI-assisted: ChatGPT (GPT-6) — verified by running the code,
+# checking the repeated cross-validation results, examining gene
+# selection frequencies and Jaccard similarity, and evaluating
+# the final models using independent test-set accuracy and
+# confusion matrices.
+
 library(ISLR2)
 library(glmnet)
 library(ggplot2)
