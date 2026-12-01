@@ -698,7 +698,7 @@ Finally, stability selection was repeated using the complete training dataset to
 
 ## Naive Approach Failure
 
-Table 1 summarizes the training and testing performance, as well as the rank and null space properties of the design matrices to show the reasons to failure of standard ordinary least square method on high dimensional data.
+Table 3 summarizes the training and testing performance, as well as the rank and null space properties of the design matrices to show the reasons to failure of standard ordinary least square method on high dimensional data.
 
 **Table 3. Results of the unpenalized least-squares classifier for the simulated and Khan datasets.**
 
@@ -950,11 +950,17 @@ Table 12 shows the test accuracy obtained using the different selection frequenc
 
 Overall, stability selection provides an additional way to assess the consistency of gene selection rather than relying only on the coefficients obtained from a single Elastic Net model. The comparison with standard Elastic Net helps to examine whether selecting more consistently identified genes can maintain or improve classification performance while reducing the number of predictors.
 
+# Conclusion
+
+
+# Team Contribution Statement
+
+All three members contributed equally to the project. Each member actively participated in the data analysis, R programming and implementation of statistical methods, interpretation of results, and preparation of the written report. We also collaborated equally in preparing and delivering the final presentation. All members shared responsibilities, exchanged ideas, and worked together throughout the project to ensure its successful completion.
 
 ------------------------------------------------------------------------
 
 
-# References: (informally)
+# References (informally)
 
 (Khan et al., 2001) - Classification and diagnostic prediction of cancers using gene expression profiling and artificial neural networks
 
@@ -966,4 +972,6 @@ Overall, stability selection provides an additional way to assess the consistenc
 
 (Ng, 2019) - Andrew Ng notes on machine learning (from Stanford CS229 class)
 
+# Appendices
 
+The R code, project files, and supplementary materials are available in our GitHub repository: 
