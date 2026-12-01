@@ -789,7 +789,9 @@ The difference between the two permuted approaches clearly illustrates that scre
 
 #### Summary of Repeated Cross-Validation Results
 
-Table 1 summarizes the mean and standard deviation of the classification accuracies obtained from the four approaches.
+Table 6 summarizes the mean and standard deviation of the classification accuracies obtained from the four approaches.
+
+**Table 6. Summary of repeated cross-validation classification accuracies**
 
 | Method            | Mean accuracy | Standard deviation |
 |-------------------|---------------|--------------------|
@@ -798,9 +800,7 @@ Table 1 summarizes the mean and standard deviation of the classification accurac
 | Permuted inside   | 0.2619        | 0.0328             |
 | Permuted outside  | 0.5587        | 0.0316             |
 
-: Table 1. Summary of repeated cross-validation classification accuracies.
-
-Table 1 shows that screening inside cross-validation achieved a mean accuracy of 0.9857, with a standard deviation of 0.0190. Screening outside cross-validation achieved perfect accuracy (1.00) with no variation across repetitions. However, the permuted responses showed a substantial difference between the two approaches. Permuted screening inside resulted in a mean accuracy of 0.2619, whereas permuted screening outside achieved 0.5587. This indicates that screening outside cross-validation can produce artificially high classification accuracy due to information leakage, even when the original relationship between predictors and responses is removed.
+Table 6 shows that screening inside cross-validation achieved a mean accuracy of 0.9857, with a standard deviation of 0.0190. Screening outside cross-validation achieved perfect accuracy (1.00) with no variation across repetitions. However, the permuted responses showed a substantial difference between the two approaches. Permuted screening inside resulted in a mean accuracy of 0.2619, whereas permuted screening outside achieved 0.5587. This indicates that screening outside cross-validation can produce artificially high classification accuracy due to information leakage, even when the original relationship between predictors and responses is removed.
 
 #### Independent Test Set Evaluation
 
@@ -856,22 +856,23 @@ Overall, the PLS-DA approach reduced the dimensionality of the gene-expression d
 
 ### 1. Comparison of Wide data Methods
 
-**Table 6: Summary of the wide data methods and the corresponding optimal tuning parameter for each method**
+**Table 7: Summary of the wide data methods and the corresponding optimal tuning parameter for each method**
 
 | Method      | Optimal tuning parameter | Mean CV accuracy (%) | SD(%)  |
 |-------------|----------------|----------------------|--------|
 | Support Vector Machine       | 0.001         | 0.9843               | 0.0320 |
 | Random Forest     | 100         | 1.0000               | 0.0000 |
 
-A small cost parameter imposes stronger regularization by allowing some classification errors in exchange for a wider margin. As shown in Table 6, Random Forest achieved the highest mean cross-validation accuracy with the lowest variability.
+A small cost parameter imposes stronger regularization by allowing some classification errors in exchange for a wider margin. As shown in Table 7, Random Forest achieved the highest mean cross-validation accuracy with the lowest variability.
 
-### 2. Distribution of Cross-Validation Accuracy
+### 2. Independent Test Performance
+![Figure 3: Confusion matrix for SVM model](SVM_KHAN_Results/Confusion%20matrix%20SVM%20new.png)
 
-\###comparison Graph
+![Figure 4: Confusion matrix for RF model](SVM_KHAN_Results/Confusion matrix RF new.png)
 
-### 3. Independent Test Performance
+The above confusion matrices illustrate the classification performance of the SVM and Random Forest (RF) models. The SVM model correctly classifies 18 out of 20 observations, whereas the RF model correctly classifies all 20 observations, achieving 100% classification accuracy on the test set.
 
-**Table 7: Summary of Independent Test Accuracy**
+**Table 8: Summary of Independent Test Accuracy**
 
 |  | Independent Test Accuracy |
 |:---|---:|
@@ -886,7 +887,7 @@ Together with the perfect cross-validation accuracy and zero cross-validation st
 
 The below table shows the results of the stacking section.
 
-**Table 8: Summary of Stacking results**
+**Table 9: Summary of Stacking results**
 
 | Method | Mean CV Accuracy | SD Accuracy |
 |------|------|------|
@@ -903,7 +904,7 @@ The cross-validation results indicate that all six methods achieved high classif
 
 #### Selection of stable genes
 
-**Table 9: Summary of stability selection results**
+**Table 10: Summary of stability selection results**
 
 | Measure                       | Result |
 |-------------------------------|--------|
