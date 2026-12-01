@@ -1,3 +1,8 @@
+# AI-assisted: ChatGPT (GPT-6) — verified by running the code, checking
+# the cross-validation results, confirming the selected number of
+# principal components, and evaluating the final model using the
+# independent test dataset and confusion matrix.
+
 library(ISLR2)
 library(tidymodels)
 library(ggplot2)
