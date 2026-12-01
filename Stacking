@@ -1,0 +1,634 @@
+
+# AI-assisted: ChatGPT (GPT-6) — verified by checking
+# the out-of-fold prediction procedure and comparing the CV results
+# with the individual base classifiers.
+
+SEED <- 847L
+OOF_FOLDS <- 5L
+
+# Fixed hyperparameters: choose these before examining test-set performance.
+ELASTIC_ALPHA <- 0.5
+ELASTIC_LAMBDA <- 0.01
+
+SCREEN_K <- 10L
+SCREEN_RIDGE_LAMBDA <- 0.33
+
+PLS_NCOMP <- 2L
+
+RF_TREES <- 500L
+RF_MTRY <- NULL                 # NULL means floor(sqrt(number of genes))
+
+# Fixed ridge penalty for the stacking meta-learners.
+META_LAMBDA <- 0.01
+
+OUT_DIR <- "STAT847_Stacking_Outputs"
+# -----------------------------------------------------------------------------
+
+required_packages <- c("ISLR2", "glmnet", "randomForest", "pls", "ggplot2")
+missing_packages <- setdiff(required_packages, rownames(installed.packages()))
+if (length(missing_packages) > 0L) {
+  install.packages(missing_packages, repos = "https://cloud.r-project.org")
+}
+
+suppressPackageStartupMessages({
+  library(ISLR2)
+  library(glmnet)
+  library(randomForest)
+  library(pls)
+  library(ggplot2)
+})
+
+dir.create(OUT_DIR, recursive = TRUE, showWarnings = FALSE)
+set.seed(SEED)
+
+# -------------------------- DATA: KHAN ---------------------------------------
+data("Khan", package = "ISLR2")
+
+x_train <- as.matrix(Khan$xtrain)
+x_test  <- as.matrix(Khan$xtest)
+
+stopifnot(ncol(x_train) == ncol(x_test))
+gene_names <- paste0("Gene_", seq_len(ncol(x_train)))
+colnames(x_train) <- gene_names
+colnames(x_test) <- gene_names
+
+CLASSES <- sort(unique(as.character(c(Khan$ytrain, Khan$ytest))))
+y_train <- factor(as.character(Khan$ytrain), levels = CLASSES)
+y_test  <- factor(as.character(Khan$ytest), levels = CLASSES)
+
+stopifnot(!anyNA(x_train), !anyNA(x_test),
+          !anyNA(y_train), !anyNA(y_test))
+stopifnot(length(CLASSES) == 4L)
+
+write.csv(
+  data.frame(Split = c("Train", "Test"),
+             Samples = c(nrow(x_train), nrow(x_test)),
+             Genes = c(ncol(x_train), ncol(x_test))),
+  file.path(OUT_DIR, "Khan_Dataset_Summary.csv"),
+  row.names = FALSE
+)
+
+write.csv(
+  data.frame(Class = CLASSES,
+             Train_N = as.integer(table(y_train)),
+             Test_N = as.integer(table(y_test))),
+  file.path(OUT_DIR, "Khan_Class_Counts.csv"),
+  row.names = FALSE
+)
+
+# --------------------------- HELPERS -----------------------------------------
+
+make_folds <- function(y, k, seed) {
+  # Stratified folds. Each class is distributed across folds.
+  set.seed(seed)
+  fold_id <- integer(length(y))
+
+  for (cl in levels(y)) {
+    ids <- which(y == cl)
+    fold_id[ids] <- sample(rep(seq_len(k), length.out = length(ids)))
+  }
+
+  if (any(fold_id == 0L)) stop("Some observations were not assigned a fold.")
+  fold_id
+}
+
+as_prob_matrix <- function(raw, n_expected) {
+  raw <- as.array(raw)
+
+  # glmnet multinomial predictions can have a final singleton dimension.
+  if (length(dim(raw)) == 3L) {
+    raw <- raw[, , 1L, drop = FALSE]
+    raw <- matrix(raw, nrow = n_expected)
+  } else {
+    raw <- as.matrix(raw)
+  }
+
+  if (nrow(raw) != n_expected || ncol(raw) != length(CLASSES)) {
+    stop("Unexpected probability matrix dimensions.")
+  }
+
+  colnames(raw) <- CLASSES
+  if (anyNA(raw) || any(!is.finite(raw))) {
+    stop("Non-finite predictions were produced.")
+  }
+  raw
+}
+
+prob_to_class <- function(p) {
+  factor(CLASSES[max.col(p, ties.method = "first")], levels = CLASSES)
+}
+
+accuracy <- function(pred, truth) {
+  mean(as.character(pred) == as.character(truth))
+}
+
+softmax_matrix <- function(z) {
+  z <- as.matrix(z)
+  z <- sweep(z, 1L, apply(z, 1L, max), FUN = "-")
+  ez <- exp(z)
+  sweep(ez, 1L, rowSums(ez), FUN = "/")
+}
+
+# ---------------------- 1. ELASTIC NET ----------------------------------------
+
+fit_enet <- function(x, y) {
+  glmnet::glmnet(
+    x = x, y = y,
+    family = "multinomial",
+    alpha = ELASTIC_ALPHA,
+    lambda = ELASTIC_LAMBDA,
+    standardize = TRUE
+  )
+}
+
+pred_enet <- function(fit, xnew) {
+  raw <- predict(fit, newx = xnew, s = ELASTIC_LAMBDA,
+                 type = "response")
+  as_prob_matrix(raw, nrow(xnew))
+}
+
+# ---------------------- 2. MARGINAL SCREENING + RIDGE -------------------------
+
+rank_genes <- function(x, y) {
+  overall_mean <- colMeans(x)
+  total_ss <- colSums(sweep(x, 2L, overall_mean, "-")^2)
+  between_ss <- numeric(ncol(x))
+
+  for (cl in levels(y)) {
+    xc <- x[y == cl, , drop = FALSE]
+    between_ss <- between_ss +
+      nrow(xc) * (colMeans(xc) - overall_mean)^2
+  }
+
+  within_ss <- pmax(total_ss - between_ss, 1e-12)
+  fscore <- (between_ss / (length(levels(y)) - 1L)) /
+    (within_ss / (nrow(x) - length(levels(y))))
+  fscore[!is.finite(fscore)] <- 0
+
+  order(fscore, decreasing = TRUE)
+}
+
+fit_screen <- function(x, y) {
+  k <- min(SCREEN_K, ncol(x), nrow(x) - 1L)
+  if (k < 1L) stop("Not enough observations for screening.")
+
+  selected <- head(rank_genes(x, y), k)
+
+  model <- glmnet::glmnet(
+    x = x[, selected, drop = FALSE],
+    y = y,
+    family = "multinomial",
+    alpha = 0,
+    lambda = SCREEN_RIDGE_LAMBDA,
+    standardize = TRUE
+  )
+
+  list(model = model, selected = selected)
+}
+
+pred_screen <- function(fit, xnew) {
+  raw <- predict(
+    fit$model,
+    newx = xnew[, fit$selected, drop = FALSE],
+    s = SCREEN_RIDGE_LAMBDA,
+    type = "response"
+  )
+  as_prob_matrix(raw, nrow(xnew))
+}
+
+# ---------------------- 3. PLS-DA-STYLE CLASSIFIER ----------------------------
+
+fit_pls <- function(x, y) {
+  # Remove zero-variance predictors using only the current training data.
+  columns <- which(apply(x, 2L, sd) > 1e-10)
+  if (length(columns) < 2L) {
+    stop("Too few nonconstant predictors for PLS.")
+  }
+
+  xs <- x[, columns, drop = FALSE]
+  ncomp <- min(PLS_NCOMP, nrow(xs) - 2L, ncol(xs))
+  if (ncomp < 1L) stop("Invalid number of PLS components.")
+
+  ys <- sapply(CLASSES, function(cl) as.numeric(y == cl))
+  colnames(ys) <- CLASSES
+
+  model_data <- data.frame(Y = I(ys), X = I(xs))
+  model <- pls::plsr(
+    Y ~ X,
+    data = model_data,
+    ncomp = ncomp,
+    scale = TRUE,
+    method = "simpls",
+    validation = "none"
+  )
+
+  list(model = model, columns = columns, ncomp = ncomp)
+}
+
+pred_pls <- function(fit, xnew) {
+  xs <- xnew[, fit$columns, drop = FALSE]
+  raw <- predict(fit$model, newdata = xs, ncomp = fit$ncomp)
+
+  # Extract the selected component's class-indicator predictions.
+  scores <- raw[, , fit$ncomp, drop = TRUE]
+  scores <- matrix(scores, nrow = nrow(xnew), ncol = length(CLASSES))
+  colnames(scores) <- CLASSES
+
+  # Softmax-normalized scores; these are not necessarily calibrated probabilities.
+  softmax_matrix(scores)
+}
+
+# ---------------------- 4. RANDOM FOREST --------------------------------------
+
+fit_rf <- function(x, y, seed) {
+  mtry_value <- if (is.null(RF_MTRY)) floor(sqrt(ncol(x))) else RF_MTRY
+  mtry_value <- as.integer(max(1L, min(ncol(x), mtry_value)))
+
+  set.seed(seed)
+  randomForest::randomForest(
+    x = x, y = y,
+    ntree = RF_TREES,
+    mtry = mtry_value
+  )
+}
+
+pred_rf <- function(fit, xnew) {
+  raw <- predict(fit, newdata = xnew, type = "prob")
+  raw <- as.matrix(raw)
+
+  # Ensure columns follow the common class order.
+  raw <- raw[, CLASSES, drop = FALSE]
+  as_prob_matrix(raw, nrow(xnew))
+}
+
+# ---------------------- FIT AND PREDICT ALL BASE LEARNERS --------------------
+
+fit_all_bases <- function(x, y, seed) {
+  list(
+    Elastic_Net = fit_enet(x, y),
+    Screening = fit_screen(x, y),
+    PLS = fit_pls(x, y),
+    Random_Forest = fit_rf(x, y, seed)
+  )
+}
+
+predict_all_bases <- function(models, xnew) {
+  list(
+    Elastic_Net = pred_enet(models$Elastic_Net, xnew),
+    Screening = pred_screen(models$Screening, xnew),
+    PLS = pred_pls(models$PLS, xnew),
+    Random_Forest = pred_rf(models$Random_Forest, xnew)
+  )
+}
+
+BASE3 <- c("Elastic_Net", "Screening", "PLS")
+BASE4 <- c(BASE3, "Random_Forest")
+ALL_METHODS <- c(BASE4, "Stack_3", "Stack_4")
+
+# ---------------------- OOF PREDICTIONS FOR STACKING -------------------------
+# OOF predictions are retained because the meta-learner must not be trained
+# using in-sample predictions from the base learners.
+
+create_oof_predictions <- function(x, y, seed) {
+  fold_id <- make_folds(y, OOF_FOLDS, seed)
+
+  oof <- setNames(
+    lapply(BASE4, function(nm) {
+      p <- matrix(NA_real_, nrow(x), length(CLASSES))
+      colnames(p) <- CLASSES
+      p
+    }),
+    BASE4
+  )
+
+  for (fold in seq_len(OOF_FOLDS)) {
+    cat("Generating OOF predictions: fold", fold, "of", OOF_FOLDS, "\n")
+
+    tr <- which(fold_id != fold)
+    val <- which(fold_id == fold)
+
+    fitted <- fit_all_bases(
+      x[tr, , drop = FALSE],
+      y[tr],
+      seed + fold
+    )
+
+    predicted <- predict_all_bases(fitted, x[val, , drop = FALSE])
+
+    for (nm in BASE4) {
+      oof[[nm]][val, ] <- predicted[[nm]]
+    }
+  }
+
+  stopifnot(all(vapply(
+    oof, function(p) all(is.finite(p)), logical(1)
+  )))
+
+  oof
+}
+
+# ---------------------- STACKING META-LEARNER --------------------------------
+
+stack_features <- function(prob_list, base_names) {
+  pieces <- lapply(base_names, function(nm) {
+    p <- prob_list[[nm]]
+    colnames(p) <- paste0(nm, "_Class", CLASSES)
+    p
+  })
+  do.call(cbind, pieces)
+}
+
+fit_meta <- function(oof, y, base_names) {
+  xmeta <- stack_features(oof, base_names)
+
+  glmnet::glmnet(
+    x = xmeta,
+    y = y,
+    family = "multinomial",
+    alpha = 0,
+    lambda = META_LAMBDA,
+    standardize = TRUE
+  )
+}
+
+predict_meta <- function(meta, prob_list, base_names) {
+  xmeta <- stack_features(prob_list, base_names)
+  raw <- predict(meta, newx = xmeta, s = META_LAMBDA,
+                 type = "response")
+  as_prob_matrix(raw, nrow(xmeta))
+}
+
+# ---------------------- PERFORMANCE METRICS ----------------------------------
+
+calc_metrics <- function(truth, predicted) {
+  cm <- table(
+    Predicted = factor(predicted, levels = CLASSES),
+    Actual = factor(truth, levels = CLASSES)
+  )
+
+  tp <- diag(cm)
+  precision <- tp / pmax(rowSums(cm), 1)
+  recall <- tp / pmax(colSums(cm), 1)
+  f1 <- ifelse(
+    precision + recall == 0,
+    0,
+    2 * precision * recall / (precision + recall)
+  )
+
+  list(
+    Accuracy = accuracy(predicted, truth),
+    Macro_F1 = mean(f1),
+    confusion = cm,
+    by_class = data.frame(
+      Class = CLASSES,
+      Precision = as.numeric(precision),
+      Recall = as.numeric(recall),
+      F1 = as.numeric(f1)
+    )
+  )
+}
+
+save_predictions <- function(prob_list, truth, split) {
+  do.call(rbind, lapply(names(prob_list), function(nm) {
+    prob <- prob_list[[nm]]
+    predicted <- prob_to_class(prob)
+
+    data.frame(
+      Split = split,
+      Observation = seq_along(truth),
+      Method = nm,
+      Actual = as.character(truth),
+      Predicted = as.character(predicted),
+      Prob_Class1 = prob[, 1],
+      Prob_Class2 = prob[, 2],
+      Prob_Class3 = prob[, 3],
+      Prob_Class4 = prob[, 4],
+      stringsAsFactors = FALSE
+    )
+  }))
+}
+
+# ======================== MODEL DEVELOPMENT =================================
+
+cat("\nGenerating OOF predictions from the original training set...\n")
+
+oof_predictions <- create_oof_predictions(
+  x_train, y_train, SEED + 1000L
+)
+
+# Train the two meta-learners using OOF predictions.
+meta3 <- fit_meta(oof_predictions, y_train, BASE3)
+meta4 <- fit_meta(oof_predictions, y_train, BASE4)
+
+# OOF training performance (useful as a descriptive diagnostic).
+oof_stack_predictions <- list(
+  Elastic_Net = oof_predictions$Elastic_Net,
+  Screening = oof_predictions$Screening,
+  PLS = oof_predictions$PLS,
+  Random_Forest = oof_predictions$Random_Forest
+)
+
+oof_stack_predictions$Stack_3 <- predict_meta(
+  meta3, oof_predictions, BASE3
+)
+oof_stack_predictions$Stack_4 <- predict_meta(
+  meta4, oof_predictions, BASE4
+)
+
+oof_metrics <- do.call(rbind, lapply(ALL_METHODS, function(nm) {
+  m <- calc_metrics(y_train, prob_to_class(oof_stack_predictions[[nm]]))
+  data.frame(
+    Method = nm,
+    N = length(y_train),
+    OOF_Accuracy = m$Accuracy,
+    OOF_Macro_F1 = m$Macro_F1
+  )
+}))
+
+write.csv(
+  oof_metrics,
+  file.path(OUT_DIR, "Training_OOF_Performance.csv"),
+  row.names = FALSE
+)
+
+write.csv(
+  save_predictions(oof_stack_predictions, y_train, "Training_OOF"),
+  file.path(OUT_DIR, "Training_OOF_Predictions.csv"),
+  row.names = FALSE
+)
+
+# ======================== FINAL HELD-OUT TEST ================================
+# The test set is used only for final evaluation, not model tuning.
+
+cat("\nFitting base learners on the complete Khan training set...\n")
+
+final_bases <- fit_all_bases(x_train, y_train, SEED + 2000L)
+
+# Predict the original held-out test observations.
+test_predictions_list <- predict_all_bases(final_bases, x_test)
+
+test_predictions_list$Stack_3 <- predict_meta(
+  meta3, test_predictions_list, BASE3
+)
+test_predictions_list$Stack_4 <- predict_meta(
+  meta4, test_predictions_list, BASE4
+)
+
+test_metrics <- do.call(rbind, lapply(ALL_METHODS, function(nm) {
+  m <- calc_metrics(y_test, prob_to_class(test_predictions_list[[nm]]))
+
+  write.csv(
+    as.data.frame(m$confusion),
+    file.path(OUT_DIR, paste0("Khan_Test_Confusion_", nm, ".csv")),
+    row.names = FALSE
+  )
+
+  write.csv(
+    m$by_class,
+    file.path(OUT_DIR, paste0("Khan_Test_ClassMetrics_", nm, ".csv")),
+    row.names = FALSE
+  )
+
+  data.frame(
+    Method = nm,
+    N = length(y_test),
+    Accuracy = m$Accuracy,
+    Macro_F1 = m$Macro_F1
+  )
+}))
+
+test_metrics <- test_metrics[order(-test_metrics$Accuracy), ]
+write.csv(
+  test_metrics,
+  file.path(OUT_DIR, "Khan_Test_Summary.csv"),
+  row.names = FALSE
+)
+
+write.csv(
+  save_predictions(test_predictions_list, y_test, "Held_Out_Test"),
+  file.path(OUT_DIR, "Khan_Test_All_Predictions.csv"),
+  row.names = FALSE
+)
+
+# Save fitted models and settings.
+saveRDS(
+  list(
+    base_models = final_bases,
+    stack3 = meta3,
+    stack4 = meta4,
+    classes = CLASSES,
+    settings = list(
+      OOF_FOLDS = OOF_FOLDS,
+      ELASTIC_ALPHA = ELASTIC_ALPHA,
+      ELASTIC_LAMBDA = ELASTIC_LAMBDA,
+      SCREEN_K = SCREEN_K,
+      SCREEN_RIDGE_LAMBDA = SCREEN_RIDGE_LAMBDA,
+      PLS_NCOMP = PLS_NCOMP,
+      RF_TREES = RF_TREES,
+      RF_MTRY = RF_MTRY,
+      META_LAMBDA = META_LAMBDA
+    )
+  ),
+  file.path(OUT_DIR, "Khan_Fitted_Stack_Models.rds")
+)
+
+# ================================ PLOTS ======================================
+
+plot_oof <- ggplot(
+  oof_metrics,
+  aes(x = reorder(Method, OOF_Accuracy), y = OOF_Accuracy)
+) +
+  geom_col(fill = "grey55") +
+  coord_flip(ylim = c(0, 1)) +
+  labs(
+    title = "Khan: training OOF accuracy",
+    subtitle = "OOF predictions used to construct the stacking models",
+    x = NULL, y = "OOF accuracy"
+  ) +
+  theme_bw(base_size = 12)
+
+ggsave(
+  file.path(OUT_DIR, "Plot1_Training_OOF_Accuracy.png"),
+  plot_oof, width = 8.5, height = 5, dpi = 300
+)
+
+plot_test <- ggplot(
+  test_metrics,
+  aes(x = reorder(Method, Accuracy), y = Accuracy)
+) +
+  geom_col(fill = "grey45") +
+  geom_text(aes(label = sprintf("%.3f", Accuracy)),
+            hjust = -0.12, size = 3.5) +
+  coord_flip(ylim = c(0, 1.05)) +
+  labs(
+    title = "Khan: original held-out test accuracy",
+    subtitle = "Final evaluation on the 20 test observations",
+    x = NULL, y = "Test accuracy"
+  ) +
+  theme_bw(base_size = 12)
+
+ggsave(
+  file.path(OUT_DIR, "Plot2_Khan_Test_Accuracy.png"),
+  plot_test, width = 8.5, height = 5, dpi = 300
+)
+
+for (nm in c("Stack_3", "Stack_4")) {
+  m <- calc_metrics(y_test, prob_to_class(test_predictions_list[[nm]]))
+  df <- as.data.frame(m$confusion)
+
+  plot_cm <- ggplot(df, aes(x = Actual, y = Predicted, fill = Freq)) +
+    geom_tile(color = "white") +
+    geom_text(aes(label = Freq), size = 5) +
+    scale_fill_gradient(
+      low = "white", high = "steelblue",
+      limits = c(0, max(df$Freq))
+    ) +
+    labs(
+      title = paste("Held-out Khan test confusion matrix:", nm),
+      x = "True class", y = "Predicted class"
+    ) +
+    coord_equal() +
+    theme_minimal(base_size = 12)
+
+  ggsave(
+    file.path(OUT_DIR, paste0("Plot3_Confusion_", nm, ".png")),
+    plot_cm, width = 6, height = 5, dpi = 300
+  )
+}
+
+# =========================== REPRODUCIBILITY ================================
+
+settings <- c(
+  "STAT 847 Project 3 - Stacking settings",
+  paste("Seed:", SEED),
+  paste("OOF folds:", OOF_FOLDS),
+  "Evaluation: original held-out Khan test set",
+  "No outer repeated CV or nested CV",
+  "Hyperparameters were fixed before fitting",
+  paste("Elastic Net alpha:", ELASTIC_ALPHA),
+  paste("Elastic Net lambda:", ELASTIC_LAMBDA),
+  paste("Screening number of genes:", SCREEN_K),
+  paste("Screening ridge lambda:", SCREEN_RIDGE_LAMBDA),
+  paste("PLS components:", PLS_NCOMP),
+  paste("Random Forest trees:", RF_TREES),
+  paste("Random Forest mtry:",
+        if (is.null(RF_MTRY)) "sqrt(p)" else RF_MTRY),
+  paste("Meta-learner ridge lambda:", META_LAMBDA),
+  "PLS softmax outputs are normalized scores, not necessarily calibrated probabilities.",
+  "OOF performance is descriptive; use held-out test performance for final evaluation."
+)
+
+writeLines(settings, file.path(OUT_DIR, "Model_Settings.txt"))
+writeLines(
+  capture.output(sessionInfo()),
+  file.path(OUT_DIR, "R_SessionInfo.txt")
+)
+
+cat("\n================ TRAINING OOF PERFORMANCE ================\n")
+print(oof_metrics, row.names = FALSE)
+
+cat("\n================ HELD-OUT TEST PERFORMANCE ================\n")
+print(test_metrics, row.names = FALSE)
+
+cat("\nAll outputs saved to:", normalizePath(OUT_DIR), "\n")
+###############################################################################
