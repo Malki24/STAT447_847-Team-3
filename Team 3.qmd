@@ -371,9 +371,9 @@ $$P(Y_i = k | \textbf{x}_i) = \frac{\exp(\eta_{ik})}{\sum_{l=1}^{4}{\exp(\eta_{i
 
 The predicted class is then determined by selecting the class with the highest estimated probability:
 
-$$ \hat{Y_i} = \underset{k∈\{1,2,3,4\}}{\arg\min}P(Y_i = k | \textbf{x}_i)$$ To estimate the model coefficients, the multinomial negative log-likelihood is combined with the corresponding penalty term. The general penalized objective function is:
+$$ \hat{Y_i} = \underset{k∈\{1,2,3,4\}}{\arg\max}P(Y_i = k | \textbf{x}_i)$$ To estimate the model coefficients, the multinomial negative log-likelihood is combined with the corresponding penalty term. The general penalized objective function is:
 
-$$Q(\beta_0,B) = -\frac{1}{n}{\sum_{i=1}^{n}{P(Y_i = y_i | \textbf{x}_i)}} + \lambda\left[
+$$Q(\beta_0,B) = -\frac{1}{n}{\sum_{i=1}^{n}{\textrm{log}P(Y_i = y_i | \textbf{x}_i)}} + \lambda\left[
 \frac{1-\alpha}{2}\sum_{k=1}^{4}{||\beta_k||_2^2} + \alpha\sum_{k=1}^{4}{||\beta_k||_1} \right],$$
 
 where $n$ is the number of training observations, $B$ contains the class-specific regression coefficients, $\lambda$ controls the overall strength of regularization, and $\alpha$ determines the relative contributions of the Ridge and Lasso penalties. The intercepts are not penalized.
