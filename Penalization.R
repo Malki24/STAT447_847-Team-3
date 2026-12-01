@@ -1,3 +1,10 @@
+# AI-assisted: ChatGPT (GPT-6) — verified by running the code,
+# checking the repeated stratified cross-validation results,
+# examining the accuracy across different lambda values,
+# confirming the selected penalization method and tuning parameter,
+# and evaluating the final model using independent test-set
+# accuracy and the confusion matrix.
+
 library(glmnet)
 library(ISLR2)
 library(rsample)
