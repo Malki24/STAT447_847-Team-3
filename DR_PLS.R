@@ -1,3 +1,9 @@
+# AI-assisted: ChatGPT (GPT-6) — verified by running the code,
+# checking the repeated cross-validation results, confirming the
+# selected number of PLS components, and evaluating the final model
+# using independent test-set predictions, performance metrics, and
+# the confusion matrix.
+
 library(mixOmics)
 library(nnet)
 library(tidymodels)
