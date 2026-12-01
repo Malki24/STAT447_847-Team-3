@@ -223,12 +223,6 @@ $$\mathrm{CV}_{\mathrm{error}}
 \right]$$
 
 ## Penalization Methods
----
-title: "Untitled"
-format: pdf
----
-
-## Penalization Methods
 
 When $p \gg n$, the different coefficient vectors can produce identical fitted values on the training data. We saw the outrageous results received when applying OLS to this type of problem earlier, it minimizes the residual sum of squares without placing a penalty on coefficient size.
 
