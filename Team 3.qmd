@@ -223,14 +223,45 @@ $$\mathrm{CV}_{\mathrm{error}}
 \right]$$
 
 ## Penalization Methods
+---
+title: "Untitled"
+format: pdf
+---
+
+## Penalization Methods
 
 When $p \gg n$, the different coefficient vectors can produce identical fitted values on the training data. We saw the outrageous results received when applying OLS to this type of problem earlier, it minimizes the residual sum of squares without placing a penalty on coefficient size.
 
 Penalization adds a penalty term to the fitting objective. If two coefficient vectors fit the training data equally well, the penalized objective favors the one with the smaller penalty. It can also favor a slightly worse training fit if that it has a sufficiently smaller penalty. This is the bias-variance trade-off. By shrinking the coefficients we introduce bias, but it can also make the fitted model less sensitive to changes in the training sample. If the reduction in variance outweighs the increase in squared bias, prediction error can decrease. This helps us deal with poorly behaved weights.
 
+#### Multinomial Penalized Regression
+
+The Khan dataset contains four tumour classes, and therefore, a multinomial regression model was used to perform classification. Let $Y_i$ denote the class label of observation $i$, where $Y_i ∈ \{1,2,3,4\}$, and let $\textbf{x}_i = (x_{i1},...,x_{ip})^T$ represent its gene-expression measurements, with $p = 2308$.
+
+For each class $k$, the linear predictor is defined as,
+
+$$\eta_{ik} = \beta_{k0} + \textbf{x}_i^T \mathbf{\beta}_k,   $$
+
+where $\beta_{k0}$ is the class-specific intercept and $\mathbf{\beta}_k$ is the corresponding vector of regression coefficients.
+
+The probability that observation $i$ belongs to class $k$ is obtained using the softmax function:
+
+$$P(Y_i = k | \textbf{x}_i) = \frac{\exp(\eta_{ik})}{\sum_{l=1}^{4}{\exp(\eta_{il})}}$$
+
+The predicted class is then determined by selecting the class with the highest estimated probability:
+
+$$ \hat{Y_i} = \underset{k∈\{1,2,3,4\}}{\arg\max}P(Y_i = k | \textbf{x}_i)$$ To estimate the model coefficients, the multinomial negative log-likelihood is combined with the corresponding penalty term. The general penalized objective function is:
+
+$$Q(\beta_0,B) = -\frac{1}{n}{\sum_{i=1}^{n}{P(Y_i = y_i | \textbf{x}_i)}} + \lambda\left[
+\frac{1-\alpha}{2}\sum_{k=1}^{4}{||\beta_k||_2^2} + \alpha\sum_{k=1}^{4}{||\beta_k||_1} \right],$$
+
+where $n$ is the number of training observations, $B$ contains the class-specific regression coefficients, $\lambda$ controls the overall strength of regularization, and $\alpha$ determines the relative contributions of the Ridge and Lasso penalties. The intercepts are not penalized.
+
+The values of $\alpha$ were fixed at 0, 1, and 0.5 to obtain Ridge, Lasso, and Elastic Net regression, respectively. The regularization parameter $\lambda$ was then tuned separately for each method.
+
 ### Ridge Regression
 
-Ridge allows us to reduce the freedom given ro the weights by introducing a bounded disk such that the magnitude of those coefficients cannot exceed the boundaries of the closed ball of radius $\sqrt{s}$. The Larger we set the penalty, the closer the shrinkage of the coefficients goes to zero. This will improve upon the result we got from OLS as it generates some stability by bounding the possible values the coefficients can take.
+Ridge regression uses an L2 penalty to control the magnitude of the regression coefficients. It introduces a constraint on the coefficient estimates, restricting them to an L2 ball of radius $\sqrt{s}$.The L2 constraint is given by:
 
 Ridge uses the L2 constraint, $\sum_{j=1}^{p} \beta_j^2 \le s$, where s is the constraint bound, also known as the budget. It sets the maximum allowed sum of squared coefficients via the aforementioned closed ball,
 
@@ -272,7 +303,7 @@ Thus $Q$ is strictly convex under the intercept constraint. A minimum exists bec
 
 ### Lasso Regression
 
-Lasso uses the L1 constraint, $\sum_{j=1}^{p} \beta_j^2 \le s$. This creates an n-dimensional cross-polytope, also known as an $\ell_1$ ball. For the two dimensional case, this creates a diamond centered about the axis. These constraints give corners at their extremes, setting some constants to zero. A larger λ will generally mean a fewer set of non-zero coefficients.
+Lasso uses the L1 constraint, $\sum_{j=1}^{p} |\beta_j| \le s$. This creates an n-dimensional cross-polytope, also known as an $\ell_1$ ball. For the two dimensional case, this creates a diamond centered about the axis. These constraints give corners at their extremes, setting some constants to zero. A larger λ will generally mean a fewer set of non-zero coefficients.
 
 This method proved useful in the cases where only a subset of the data set carried class information, allowing any irrelevant coefficients to tend to zero, but it came at a cost. By discarding the weak genes that are jointly informative, we lost out on any potential correlation that could have led to be a major contributor. Here s is calculated as follows:
 
@@ -310,7 +341,7 @@ If the two minimizers gave different probabilities for any training sample, its 
 
 The coefficient vectors may still differ. The $L_1$ penalty is linear along segments where the coefficients keep the same signs, so it does not supply the strictly positive curvature used in the ridge proof. This argument establishes uniqueness of the fitted training probabilities. Uniqueness of the coefficient vectors for the specific Khan fit would require a separate check.
 
-### Elastic Net
+### Elastic Net Regression
 
 Elastic net puts us on a more advantageous position for this scenario: we can create a closed ball boundary conditions of ridge regression while imposing the restrictions of lasso. This means we can kill some predictors while having the freedom to bend the straight boundaries to accommodate a better fit.
 
@@ -353,32 +384,6 @@ Because $\lambda(1-\alpha)>0$, this expression is strictly positive if any $\mat
 
 A minimum exists by the same argument as for ridge. The quadratic penalty bounds the gene coefficients on every bounded sublevel of $Q$. With all four classes represented, the loss and the sum-to-zero constraint also bound the intercepts. Therefore the elastic net fit is unique for a fixed $\lambda>0$ and $\alpha=0.5$, even though $p>n$.
 
-### Penalization Methods - Methodology
-
-#### 1. Multinomial Penalized Regression
-
-The Khan dataset contains four tumour classes, and therefore, a multinomial regression model was used to perform classification. Let $Y_i$ denote the class label of observation $i$, where $Y_i ∈ \{1,2,3,4\}$, and let $\textbf{x}_i = (x_{i1},...,x_{ip})^T$ represent its gene-expression measurements, with $p = 2308$.
-
-For each class $k$, the linear predictor is defined as,
-
-$$\eta_{ik} = \beta_{k0} + \textbf{x}_i^T \mathbf{\beta}_k,   $$
-
-where $\beta_{k0}$ is the class-specific intercept and $\mathbf{\beta}_k$ is the corresponding vector of regression coefficients.
-
-The probability that observation $i$ belongs to class $k$ is obtained using the softmax function:
-
-$$P(Y_i = k | \textbf{x}_i) = \frac{\exp(\eta_{ik})}{\sum_{l=1}^{4}{\exp(\eta_{il})}}$$
-
-The predicted class is then determined by selecting the class with the highest estimated probability:
-
-$$ \hat{Y_i} = \underset{k∈\{1,2,3,4\}}{\arg\max}P(Y_i = k | \textbf{x}_i)$$ To estimate the model coefficients, the multinomial negative log-likelihood is combined with the corresponding penalty term. The general penalized objective function is:
-
-$$Q(\beta_0,B) = -\frac{1}{n}{\sum_{i=1}^{n}{\textrm{log}P(Y_i = y_i | \textbf{x}_i)}} + \lambda\left[
-\frac{1-\alpha}{2}\sum_{k=1}^{4}{||\beta_k||_2^2} + \alpha\sum_{k=1}^{4}{||\beta_k||_1} \right],$$
-
-where $n$ is the number of training observations, $B$ contains the class-specific regression coefficients, $\lambda$ controls the overall strength of regularization, and $\alpha$ determines the relative contributions of the Ridge and Lasso penalties. The intercepts are not penalized.
-
-The values of $\alpha$ were fixed at 0, 1, and 0.5 to obtain Ridge, Lasso, and Elastic Net regression, respectively. The regularization parameter $\lambda$ was then tuned separately for each method.
 
 #### 2. Selection of the Regularization Parameter
 
@@ -400,19 +405,16 @@ For each training-validation split, the three penalization methods were fitted u
 
 The classification accuracy for a validation fold was calculated as:
 
-$$\textrm{Accuracy}(A_{r,m,\lambda}) = \frac{\textrm{Number of correctly classified observations}}{\textrm{Number of observations in the validation fold}}$$
-where r denotes the repetiotion, m denotes the fold.
+$$\textrm{Accuracy}(A_{r,m,\lambda}) = \frac{\textrm{Number of correctly classified observations}}{\textrm{Number of observations in the validation fold}}$$ where r denotes the repetiotion, m denotes the fold.
 
 After completing the five folds within each repetition, the validation results were combined to calculate the overall classification accuracy:
 
 $$ 
-\bar A_{m,\lambda} = \frac{1}{R}\sum_{r=1}^{R}{A_{r,m,\lambda}}$$
-where $R=10$ represents the number of repetitions.
+\bar A_{m,\lambda} = \frac{1}{R}\sum_{r=1}^{R}{A_{r,m,\lambda}}$$ where $R=10$ represents the number of repetitions.
 
 The standard deviation of the accuracies across the repetitions was also calculated as:
 
-$$\textrm{SD}_{m,\lambda} = \sqrt{\frac{1}{R-1}\sum_{r=1}^{R}{\left(A_{m,\lambda}-\bar A_{m,\lambda}\right)^2}} $$
-.
+$$\textrm{SD}_{m,\lambda} = \sqrt{\frac{1}{R-1}\sum_{r=1}^{R}{\left(A_{m,\lambda}-\bar A_{m,\lambda}\right)^2}} $$ .
 
 These measures were used to examine both the average classification performance and the variability across different data partitions.
 
@@ -422,8 +424,7 @@ For each penalization method, the optimal regularization parameter was selected 
 
 After selecting the optimal lambda separately for each method, the three methods were compared using their corresponding mean cross-validation accuracies. The best-performing method was determined as:
 
-$$\hat m = \underset{m∈\{\textrm{Ridge,Lasso,Elastic Net}\}}{\arg\max} \bar A_{m,\hat \lambda_m}$$
-This approach allowed each penalization method to be compared at its own optimal regularization parameter rather than averaging its performance across all candidate lambda values.
+$$\hat m = \underset{m∈\{\textrm{Ridge,Lasso,Elastic Net}\}}{\arg\max} \bar A_{m,\hat \lambda_m}$$ This approach allowed each penalization method to be compared at its own optimal regularization parameter rather than averaging its performance across all candidate lambda values.
 
 The selected method and its corresponding optimal lambda were then used to fit the final multinomial regression model using all 63 training observations.
 
